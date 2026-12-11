@@ -1,0 +1,2284 @@
+---
+title: "Thesis_McNair"
+output: pdf_document
+date: "2026-10-04"
+editor_options: 
+  chunk_output_type: console
+---
+
+```{r setup, include=FALSE}
+library(fs)
+library(purrr)
+library(tidyverse)
+```
+
+
+```{r}
+# Excel ----
+## load excel cumulative sleep diary/sleep actigraph data 
+
+library(readxl)
+folder_excel <- "/Users/erinmcnair/Desktop/Fall '26 thesis /excel"
+# list.files(folder_excel)  
+
+# name table that combines sleep diary data and sleep actigraph data- individual nights and average 
+sleep_cum <- read.csv(file.path(folder_excel, "sleep_cum.csv"))
+
+# name table that combines sleep diary data and sleep actigraph data- individual nights only 
+sleep_cum_indiv_nights <- read.csv(file.path(folder_excel, "sleep_cum_indiv_nights.csv"))
+# remove empty rows at the bottom (copied over with 2 extra rows at bottom)
+sleep_cum_indiv_nights <- sleep_cum_indiv_nights %>% 
+  filter(!is.na(subject))
+
+# name table that combines sleep diary data and sleep actigraph data- average only 
+sleep_cum_avg <- read.csv(file.path(folder_excel, "sleep_cum_avg.csv"))
+
+# # check the format of all the columns 
+# sapply(sleep_cum, class)
+# sapply(sleep_cum_indiv_nights, class)
+# sapply(sleep_cum_avg, class)
+
+library(lubridate)
+
+# change rest_interval_duration, sleep_interval duration, total_sleep_duration, sleep_onset_latency, and WASO_duration from hh:mm into minutes only for sleep_cum, sleep_cum_indiv_nights, and sleep_cum)_avg
+library(dplyr)
+sleep_cum <- sleep_cum %>% 
+  mutate(across(c(rest_interval_duration, sleep_interval_duration, total_sleep_duration,
+                  sleep_onset_latency, WASO_duration), ~ as.numeric(hm(.x), "minutes")))
+
+sleep_cum_indiv_nights <- sleep_cum_indiv_nights %>% 
+  mutate(across(c(rest_interval_duration, sleep_interval_duration, total_sleep_duration,
+                  sleep_onset_latency, WASO_duration), ~ as.numeric(hm(.x), "minutes")))
+
+sleep_cum_avg <- sleep_cum_avg %>% 
+  mutate(across(c(rest_interval_duration, sleep_interval_duration, total_sleep_duration,
+                  sleep_onset_latency, WASO_duration), ~ as.numeric(hm(.x), "minutes")))
+```
+
+
+```{r}
+# CODE I AM NO LONGER USING (non-simplified version) ----
+
+# # folder_association03 <- "/Users/erinmcnair/Desktop/Fall '26 thesis /association/sub03/used for thesis"
+# list.files(folder_association03)
+# learn1_03 <- read.csv(file.path(folder_association03, "sub03_session1_learn1_response_2026-08-04_11h32.36.424.csv"))
+# learn2_03 <- read.csv(file.path(folder_association03, "sub03_session1_learn2_response_2026-08-04_11h49.46.790.csv"))
+# learn3_03 <- read.csv(file.path(folder_association03, "sub03_session1_learn3_response_2026-08-04_11h49.46.790.csv"))
+# learn4_03 <- read.csv(file.path(folder_association03, "sub03_session1_learn4_response_2026-08-04_11h49.46.790.csv"))
+# learn5_03 <- read.csv(file.path(folder_association03, "sub03_session1_learn5_response_2026-08-04_11h49.46.790.csv"))
+# learn6_03 <- read.csv(file.path(folder_association03, "sub03_session1_learn6_response_2026-08-04_11h49.46.790.csv"))
+#  
+# ## now load into 1 combined table named association_03
+# assoc_03_yes <- rbind(learn1_03, learn2_03, learn3_03, learn4_03, learn5_03, learn6_03)
+# 
+# 
+# ## repeat steps above for remaining subjects
+# 
+# folder_association04 <- "/Users/erinmcnair/Desktop/Fall '26 thesis /association/sub04/used for thesis"
+# learn1_04 <- read.csv(file.path(folder_association04, "sub04_session1_learn1_response_2026-08-05_11h31.14.038.csv"))
+# learn2_04 <- read.csv(file.path(folder_association04, "sub04_session1_learn2_response_2026-08-05_11h31.14.038.csv"))
+# learn3_04 <- read.csv(file.path(folder_association04, "sub04_session1_learn3_response_2026-08-05_11h31.14.038.csv"))
+# learn4_04 <- read.csv(file.path(folder_association04, "sub04_session1_learn4_response_2026-08-05_11h31.14.038.csv"))
+# learn5_04 <- read.csv(file.path(folder_association04, "sub04_session1_learn5_response_2026-08-05_11h31.14.038.csv"))
+# learn6_04 <- read.csv(file.path(folder_association04, "sub04_session1_learn6_response_2026-08-05_11h31.14.038.csv"))
+# 
+# assoc_04 <- rbind(learn1_04, learn2_04, learn3_04, learn4_04, learn5_04, learn6_04)
+# 
+# 
+# folder_association06 <- "/Users/erinmcnair/Desktop/Fall '26 thesis /association/sub06/used for thesis"
+# learn1_06 <- read.csv(file.path(folder_association06, "sub06_session1_learn1_response_2026-08-14_11h24.43.367.csv"))
+# learn2_06 <- read.csv(file.path(folder_association06, "sub06_session1_learn2_response_2026-08-14_11h24.43.367.csv"))
+# learn3_06 <- read.csv(file.path(folder_association06, "sub06_session1_learn3_response_2026-08-14_11h24.43.367.csv"))
+# learn4_06 <- read.csv(file.path(folder_association06, "sub06_session1_learn4_response_2026-08-14_11h24.43.367.csv"))
+# learn5_06 <- read.csv(file.path(folder_association06, "sub06_session1_learn5_response_2026-08-14_11h24.43.367.csv"))
+# learn6_06 <- read.csv(file.path(folder_association06, "sub06_session1_learn6_response_2026-08-14_11h24.43.367.csv"))
+# 
+# assoc_06 <- rbind(learn1_06, learn2_06, learn3_06, learn4_06, learn5_06, learn6_06)
+# 
+# 
+# folder_association07 <- "/Users/erinmcnair/Desktop/Fall '26 thesis /association/sub07/used for thesis"
+# learn1_07 <- read.csv(file.path(folder_association07, "sub07_session1_learn1_response_2026-08-21_11h21.45.907.csv"))
+# learn2_07 <- read.csv(file.path(folder_association07, "sub07_session1_learn2_response_2026-08-21_11h21.45.907.csv"))
+# learn3_07 <- read.csv(file.path(folder_association07, "sub07_session1_learn3_response_2026-08-21_11h21.45.907.csv"))
+# learn4_07 <- read.csv(file.path(folder_association07, "sub07_session1_learn4_response_2026-08-21_11h21.45.907.csv"))
+# learn5_07 <- read.csv(file.path(folder_association07, "sub07_session1_learn5_response_2026-08-21_11h21.45.907.csv"))
+# learn6_07 <- read.csv(file.path(folder_association07, "sub07_session1_learn6_response_2026-08-21_11h21.45.907.csv"))
+# 
+# assoc_07 <- rbind(learn1_07, learn2_07, learn3_07, learn4_07, learn5_07, learn6_07)
+# 
+# 
+# folder_association08 <- "/Users/erinmcnair/Desktop/Fall '26 thesis /association/sub08/used for thesis"
+# learn1_08 <- read.csv(file.path(folder_association08, "sub08_session1_learn1_response_2026-08-24_11h19.46.768.csv"))
+# learn2_08 <- read.csv(file.path(folder_association08, "sub08_session1_learn2_response_2026-08-24_11h19.46.768.csv"))
+# learn3_08 <- read.csv(file.path(folder_association08, "sub08_session1_learn3_response_2026-08-24_11h19.46.768.csv"))
+# learn4_08 <- read.csv(file.path(folder_association08, "sub08_session1_learn4_response_2026-08-24_11h19.46.768.csv"))
+# learn5_08 <- read.csv(file.path(folder_association08, "sub08_session1_learn5_response_2026-08-24_11h19.46.768.csv"))
+# learn6_08 <- read.csv(file.path(folder_association08, "sub08_session1_learn6_response_2026-08-24_11h19.46.768.csv"))
+# 
+# assoc_08 <- rbind(learn1_08, learn2_08, learn3_08, learn4_08, learn5_08, learn6_08)
+# 
+# folder_association09 <- "/Users/erinmcnair/Desktop/Fall '26 thesis /association/sub09/used for thesis"
+# learn1_09 <- read.csv(file.path(folder_association09, "sub09_session1_learn1_response_2026-10-03_11h20.14.408.csv"))
+# learn2_09 <- read.csv(file.path(folder_association09, "sub09_session1_learn2_response_2026-10-03_11h20.14.408.csv"))
+# learn3_09 <- read.csv(file.path(folder_association09, "sub09_session1_learn3_response_2026-10-03_11h20.14.408.csv"))
+# learn4_09 <- read.csv(file.path(folder_association09, "sub09_session1_learn4_response_2026-10-03_11h20.14.408.csv"))
+# learn5_09 <- read.csv(file.path(folder_association09, "sub09_session1_learn5_response_2026-10-03_11h20.14.408.csv"))
+# learn6_09 <- read.csv(file.path(folder_association09, "sub09_session1_learn6_response_2026-10-03_11h20.14.408.csv"))
+# 
+# assoc_09 <- rbind(learn1_09, learn2_09, learn3_09, learn4_09, learn5_09, learn6_09)
+# 
+# folder_association10 <- "/Users/erinmcnair/Desktop/Fall '26 thesis /association/sub10/used for thesis"
+# learn1_10 <- read.csv(file.path(folder_association10, "sub10_session1_learn1_response_2026-10-18_11h22.47.617.csv"))
+# learn2_10 <- read.csv(file.path(folder_association10, "sub10_session1_learn2_response_2026-10-18_11h22.47.617.csv"))
+# learn3_10 <- read.csv(file.path(folder_association10, "sub10_session1_learn3_response_2026-10-18_11h47.08.802.csv"))
+# learn4_10 <- read.csv(file.path(folder_association10, "sub10_session1_learn4_response_2026-10-18_11h47.08.802.csv"))
+# learn5_10 <- read.csv(file.path(folder_association10, "sub10_session1_learn5_response_2026-10-18_11h47.08.802.csv"))
+# learn6_10 <- read.csv(file.path(folder_association10, "sub10_session1_learn6_response_2026-10-18_12h27.33.440.csv"))
+# 
+# assoc_10 <- rbind(learn1_10, learn2_10, learn3_10, learn4_10, learn5_10, learn6_10)
+# 
+# folder_association11 <- "/Users/erinmcnair/Desktop/Fall '26 thesis /association/sub11/used for thesis"
+# learn1_11 <- read.csv(file.path(folder_association11, "sub11_session1_learn1_response_2026-10-23_11h22.16.939.csv"))
+# learn2_11 <- read.csv(file.path(folder_association11, "sub11_session1_learn2_response_2026-10-23_11h22.16.939.csv"))
+# learn3_11 <- read.csv(file.path(folder_association11, "sub11_session1_learn3_response_2026-10-23_11h22.16.939.csv"))
+# learn4_11 <- read.csv(file.path(folder_association11, "sub11_session1_learn4_response_2026-10-23_11h22.16.939.csv"))
+# learn5_11 <- read.csv(file.path(folder_association11, "sub11_session1_learn5_response_2026-10-23_11h22.16.939.csv"))
+# learn6_11 <- read.csv(file.path(folder_association11, "sub11_session1_learn6_response_2026-10-23_11h22.16.939.csv"))
+# 
+# assoc_11 <- rbind(learn1_11, learn2_11, learn3_11, learn4_11, learn5_11, learn6_11)
+# 
+# folder_association14 <- "/Users/erinmcnair/Desktop/Fall '26 thesis /association/sub14/used for thesis"
+# learn1_14 <- read.csv(file.path(folder_association14, "sub14_session1_learn1_response_2026-11-13_11h18.38.667.csv"))
+# learn2_14 <- read.csv(file.path(folder_association14, "sub14_session1_learn2_response_2026-11-13_11h18.38.667.csv"))
+# learn3_14 <- read.csv(file.path(folder_association14, "sub14_session1_learn3_response_2026-11-13_11h18.38.667.csv"))
+# learn4_14 <- read.csv(file.path(folder_association14, "sub14_session1_learn4_response_2026-11-13_11h18.38.667.csv"))
+# learn5_14 <- read.csv(file.path(folder_association14, "sub14_session1_learn5_response_2026-11-13_11h18.38.667.csv"))
+# learn6_14 <- read.csv(file.path(folder_association14, "sub14_session1_learn6_response_2026-11-13_11h18.38.667.csv"))
+# 
+# assoc_14 <- rbind(learn1_14, learn2_14, learn3_14, learn4_14, learn5_14, learn6_14)
+
+
+
+# filter A-18,B-18; 1:6 for all association subject data, association_00_pairmates_filtered
+
+# library(tidyverse)
+# items <- c(paste0("A_", 1:18), paste0("B_", 1:18))
+# 
+# 
+# assoc_03_pairmates_test <- assoc_03 %>%
+#      filter(scene %in% items, round %in% 1:6) %>%
+#      mutate(letter = str_extract(scene, "[AB]"),
+#             number = as.numeric(str_extract(scene, "\\d+"))) %>%
+#      arrange(number, letter, round)
+# 
+# ## repeat for rest of subjects
+# assoc_04_pairmates<- assoc_04 %>%
+#      filter(scene %in% items, round %in% 1:6) %>%
+#      mutate(letter = str_extract(scene, "[AB]"),
+#             number = as.numeric(str_extract(scene, "\\d+"))) %>%
+#      arrange(number, letter, round)
+# 
+# assoc_06_pairmates <- assoc_06 %>%
+#      filter(scene %in% items, round %in% 1:6) %>%
+#      mutate(letter = str_extract(scene, "[AB]"),
+#             number = as.numeric(str_extract(scene, "\\d+"))) %>%
+#      arrange(number, letter, round)
+# 
+# assoc_07_pairmates <- assoc_07 %>%
+#      filter(scene %in% items, round %in% 1:6) %>%
+#      mutate(letter = str_extract(scene, "[AB]"),
+#             number = as.numeric(str_extract(scene, "\\d+"))) %>%
+#      arrange(number, letter, round)
+# 
+# assoc_08_pairmates <- assoc_08 %>%
+#      filter(scene %in% items, round %in% 1:6) %>%
+#      mutate(letter = str_extract(scene, "[AB]"),
+#             number = as.numeric(str_extract(scene, "\\d+"))) %>%
+#      arrange(number, letter, round)
+# 
+# assoc_09_pairmates <- assoc_09 %>%
+#      filter(scene %in% items, round %in% 1:6) %>%
+#      mutate(letter = str_extract(scene, "[AB]"),
+#             number = as.numeric(str_extract(scene, "\\d+"))) %>%
+#      arrange(number, letter, round)
+# 
+# assoc_10_pairmates <- assoc_10 %>%
+#      filter(scene %in% items, round %in% 1:6) %>%
+#      mutate(letter = str_extract(scene, "[AB]"),
+#             number = as.numeric(str_extract(scene, "\\d+"))) %>%
+#      arrange(number, letter, round)
+# 
+# assoc_11_pairmates <- assoc_11 %>%
+#      filter(scene %in% items, round %in% 1:6) %>%
+#      mutate(letter = str_extract(scene, "[AB]"),
+#             number = as.numeric(str_extract(scene, "\\d+"))) %>%
+#      arrange(number, letter, round)
+# 
+# assoc_14_pairmates <- assoc_14 %>%
+#      filter(scene %in% items, round %in% 1:6) %>%
+#      mutate(letter = str_extract(scene, "[AB]"),
+#             number = as.numeric(str_extract(scene, "\\d+"))) %>%
+#      arrange(number, letter, round)
+
+
+# find last where per scene where correct/accuracy OR confidence is false 
+#  assoc_03_lastfalse <- assoc_03_pairmates %>%
+#   group_by(sub, scene) %>%
+#   summarise(last_false_round = if (any(toupper(correct) == "FALSE" | toupper(confidence) == "FALSE"))
+#                                max(round[toupper(correct) == "FALSE" | toupper(confidence) == "FALSE"])
+#                              else NA,
+#             .groups = "drop") %>%
+#   arrange(as.numeric(str_extract(scene, "\\d+")), scene)
+# 
+# ## repeat for all subjects 
+# assoc_04_lastfalse <- assoc_04_pairmates %>%
+#   group_by(sub, scene) %>%
+#   summarise(last_false_round = if (any(toupper(correct) == "FALSE" | toupper(confidence) == "FALSE"))
+#                                max(round[toupper(correct) == "FALSE" | toupper(confidence) == "FALSE"])
+#                              else NA,
+#             .groups = "drop") %>%
+#   arrange(as.numeric(str_extract(scene, "\\d+")), scene)
+# 
+# assoc_06_lastfalse <- assoc_06_pairmates %>%
+#   group_by(sub, scene) %>%
+#   summarise(last_false_round = if (any(toupper(correct) == "FALSE" | toupper(confidence) == "FALSE"))
+#                                max(round[toupper(correct) == "FALSE" | toupper(confidence) == "FALSE"])
+#                              else NA,
+#             .groups = "drop") %>%
+#   arrange(as.numeric(str_extract(scene, "\\d+")), scene)
+# 
+# # scene pairmates 6 and 16 were learned on the first round therefore there is no false rounds (why there is an NA)
+# assoc_07_lastfalse <- assoc_07_pairmates %>%
+#   group_by(sub, scene) %>%
+#   summarise(last_false_round = if (any(toupper(correct) == "FALSE" | toupper(confidence) == "FALSE"))
+#                                max(round[toupper(correct) == "FALSE" | toupper(confidence) == "FALSE"])
+#                              else NA,
+#             .groups = "drop") %>%
+#   arrange(as.numeric(str_extract(scene, "\\d+")), scene)
+# 
+# assoc_08_lastfalse <- assoc_08_pairmates %>%
+#   group_by(sub, scene) %>%
+#   summarise(last_false_round = if (any(toupper(correct) == "FALSE" | toupper(confidence) == "FALSE"))
+#                                max(round[toupper(correct) == "FALSE" | toupper(confidence) == "FALSE"])
+#                              else NA,
+#             .groups = "drop") %>%
+#   arrange(as.numeric(str_extract(scene, "\\d+")), scene)
+# 
+# assoc_09_lastfalse <- assoc_09_pairmates %>%
+#   group_by(sub, scene) %>%
+#   summarise(last_false_round = if (any(toupper(correct) == "FALSE" | toupper(confidence) == "FALSE"))
+#                                max(round[toupper(correct) == "FALSE" | toupper(confidence) == "FALSE"])
+#                              else NA,
+#             .groups = "drop") %>%
+#   arrange(as.numeric(str_extract(scene, "\\d+")), scene)
+# 
+# assoc_10_lastfalse <- assoc_10_pairmates %>%
+#   group_by(sub, scene) %>%
+#   summarise(last_false_round = if (any(toupper(correct) == "FALSE" | toupper(confidence) == "FALSE"))
+#                                max(round[toupper(correct) == "FALSE" | toupper(confidence) == "FALSE"])
+#                              else NA,
+#             .groups = "drop") %>%
+#   arrange(as.numeric(str_extract(scene, "\\d+")), scene)
+
+
+# assoc_11_lastfalse <- assoc_11_pairmates %>%
+#   group_by(sub, scene) %>%
+#   summarise(last_false_round = if (any(toupper(correct) == "FALSE" | toupper(confidence) == "FALSE"))
+#                                max(round[toupper(correct) == "FALSE" | toupper(confidence) == "FALSE"])
+#                              else NA,
+#             .groups = "drop") %>%
+#   arrange(as.numeric(str_extract(scene, "\\d+")), scene)
+# 
+# assoc_14_lastfalse <- assoc_14_pairmates %>%
+#   group_by(sub, scene) %>%
+#   summarise(last_false_round = if (any(toupper(correct) == "FALSE" | toupper(confidence) == "FALSE"))
+#                                max(round[toupper(correct) == "FALSE" | toupper(confidence) == "FALSE"])
+#                              else NA,
+#             .groups = "drop") %>%
+#   arrange(as.numeric(str_extract(scene, "\\d+")), scene)
+
+
+# create table for each scene pairmate and their inflection point round (IP defined as round where subjects  consistently, correctly, and confidently answer the correct object pairing for both BOTH scene pairmates )
+
+# # inflection_point_03 <- assoc_03_lastfalse %>%
+#   mutate(pair = as.numeric(str_extract(scene, "\\d+"))) %>%
+#   group_by(sub, pair) %>%
+#   summarise(last_false_round = max(last_false_round, na.rm = TRUE),
+#             .groups = "drop") %>%
+#   mutate(inflection_point = pmin(last_false_round + 1, 6))
+# 
+# # repeat for each subject 
+# inflection_point_04 <- assoc_04_lastfalse %>%
+#   mutate(pair = as.numeric(str_extract(scene, "\\d+"))) %>%
+#   group_by(sub, pair) %>%
+#   summarise(last_false_round = max(last_false_round, na.rm = TRUE),
+#             .groups = "drop") %>%
+#   mutate(inflection_point = pmin(last_false_round + 1, 6))
+# 
+# inflection_point_06 <- assoc_06_lastfalse %>%
+#   mutate(pair = as.numeric(str_extract(scene, "\\d+"))) %>%
+#   group_by(sub, pair) %>%
+#   summarise(last_false_round = max(last_false_round, na.rm = TRUE),
+#             .groups = "drop") %>%
+#   mutate(inflection_point = pmin(last_false_round + 1, 6))
+# 
+# ## code is slightly changed to change the NAs into 1 since their IP round was the very first round for scene pairmates 6 and 16 
+# inflection_point_07 <- assoc_07_lastfalse %>%
+#   mutate(pair = as.numeric(str_extract(scene, "\\d+"))) %>%
+#   group_by(sub, pair) %>%
+#   summarise(last_false_round = if (all(is.na(last_false_round))) NA
+#                                else max(last_false_round, na.rm = TRUE),
+#             .groups = "drop") %>%
+#   mutate(inflection_point = ifelse(is.na(last_false_round), 1,
+#                                    pmin(last_false_round + 1, 6)))
+# 
+# inflection_point_08 <- assoc_08_lastfalse %>%
+#   mutate(pair = as.numeric(str_extract(scene, "\\d+"))) %>%
+#   group_by(sub, pair) %>%
+#   summarise(last_false_round = max(last_false_round, na.rm = TRUE),
+#             .groups = "drop") %>%
+#   mutate(inflection_point = pmin(last_false_round + 1, 6))
+# 
+# # same code as sub 07 because of NAs
+# inflection_point_09 <- assoc_09_lastfalse %>%
+#   mutate(pair = as.numeric(str_extract(scene, "\\d+"))) %>%
+#   group_by(sub, pair) %>%
+#   summarise(last_false_round = if (all(is.na(last_false_round))) NA
+#                                else max(last_false_round, na.rm = TRUE),
+#             .groups = "drop") %>%
+#   mutate(inflection_point = ifelse(is.na(last_false_round), 1,
+#                                    pmin(last_false_round + 1, 6)))
+# 
+# # same code as sub 07 because of NAs
+# inflection_point_10 <- assoc_10_lastfalse %>%
+#   mutate(pair = as.numeric(str_extract(scene, "\\d+"))) %>%
+#   group_by(sub, pair) %>%
+#   summarise(last_false_round = if (all(is.na(last_false_round))) NA
+#                                else max(last_false_round, na.rm = TRUE),
+#             .groups = "drop") %>%
+#   mutate(inflection_point = ifelse(is.na(last_false_round), 1,
+#                                    pmin(last_false_round + 1, 6)))
+# 
+# inflection_point_11 <- assoc_11_lastfalse %>%
+#   mutate(pair = as.numeric(str_extract(scene, "\\d+"))) %>%
+#   group_by(sub, pair) %>%
+#   summarise(last_false_round = max(last_false_round, na.rm = TRUE),
+#             .groups = "drop") %>%
+#   mutate(inflection_point = pmin(last_false_round + 1, 6))
+# 
+# # same code as sub 07 because of NAs
+# inflection_point_14 <- assoc_14_lastfalse %>%
+#   mutate(pair = as.numeric(str_extract(scene, "\\d+"))) %>%
+#   group_by(sub, pair) %>%
+#   summarise(last_false_round = if (all(is.na(last_false_round))) NA
+#                                else max(last_false_round, na.rm = TRUE),
+#             .groups = "drop") %>%
+#   mutate(inflection_point = ifelse(is.na(last_false_round), 1,
+#                                    pmin(last_false_round + 1, 6)))
+# 
+# 
+# IP_cum <- rbind(inflection_point_03, inflection_point_04, inflection_point_06, inflection_point_07, inflection_point_08, inflection_point_09, inflection_point_10, inflection_point_11, inflection_point_14 )
+# 
+# IP_cum <- IP_cum %>%
+#   mutate(inflection_point = if_else(last_false_round %in% 6, NA_real_, inflection_point))
+```
+
+
+```{r}
+# Association Data ----
+
+# read all associative data from my "association" folder in my thesis parent folder
+read_assoc <- function(sub) {
+  folder <- file.path("/Users/erinmcnair/Desktop/Fall '26 thesis /association", sub, "used for thesis")
+  files <- list.files(folder, pattern = "learn\\d_response.*\\.csv$", full.names = TRUE)
+  do.call(rbind, lapply(files, read.csv))
+}
+
+assoc_03 <- read_assoc("sub03")
+assoc_04 <- read_assoc("sub04")
+assoc_06 <- read_assoc("sub06")
+assoc_07 <- read_assoc("sub07")
+assoc_08 <- read_assoc("sub08")
+assoc_09 <- read_assoc("sub09")
+assoc_10 <- read_assoc("sub10")
+assoc_11 <- read_assoc("sub11")
+assoc_12 <- read_assoc("sub12")
+assoc_14 <- read_assoc("sub14")
+
+# filter A-18,B-18; 1:6 for all association subject data, association_00_pairmates_filtered
+
+library(tidyverse)
+items <- c(paste0("A_", 1:18), paste0("B_", 1:18))
+
+make_pairmates <- function(data) {
+  data %>%
+    filter(scene %in% items, round %in% 1:6) %>%
+    mutate(letter = str_extract(scene, "[AB]"),
+           number = as.numeric(str_extract(scene, "\\d+"))) %>%
+    arrange(number, letter, round)
+}
+
+assoc_03_pairmates <- make_pairmates(assoc_03)
+assoc_04_pairmates <- make_pairmates(assoc_04)
+assoc_06_pairmates <- make_pairmates(assoc_06)
+assoc_07_pairmates <- make_pairmates(assoc_07)
+assoc_08_pairmates <- make_pairmates(assoc_08)
+assoc_09_pairmates <- make_pairmates(assoc_09)
+assoc_10_pairmates <- make_pairmates(assoc_10)
+assoc_11_pairmates <- make_pairmates(assoc_11)
+assoc_12_pairmates <- make_pairmates(assoc_12)
+assoc_14_pairmates <- make_pairmates(assoc_14)
+
+## find last where per scene where correct/accuracy OR confidence is false 
+
+make_lastfalse <- function(data) {
+  data %>%
+    group_by(sub, scene) %>%
+    summarise(last_false_round = if (any(toupper(correct) == "FALSE" | toupper(confidence) == "FALSE"))
+                                 max(round[toupper(correct) == "FALSE" | toupper(confidence) == "FALSE"])
+                               else NA,
+              .groups = "drop") %>%
+    arrange(as.numeric(str_extract(scene, "\\d+")), scene)
+}
+
+assoc_03_lastfalse <- make_lastfalse(assoc_03_pairmates)
+assoc_04_lastfalse <- make_lastfalse(assoc_04_pairmates)
+assoc_06_lastfalse <- make_lastfalse(assoc_06_pairmates)
+assoc_07_lastfalse <- make_lastfalse(assoc_07_pairmates)
+assoc_08_lastfalse <- make_lastfalse(assoc_08_pairmates)
+assoc_09_lastfalse <- make_lastfalse(assoc_09_pairmates)
+assoc_10_lastfalse <- make_lastfalse(assoc_10_pairmates)
+assoc_11_lastfalse <- make_lastfalse(assoc_11_pairmates)
+assoc_12_lastfalse <- make_lastfalse(assoc_12_pairmates)
+assoc_14_lastfalse <- make_lastfalse(assoc_14_pairmates)
+
+# if there is an NA that is because the scene was learned from the very first round 
+
+
+# create table for each scene pairmate and their inflection point round (IP defined as round where subjects  consistently, correctly, and confidently answer the correct object pairing for both BOTH scene pairmates; is last_false_round is 6 then the inflection_point is NA: if last false_round is NA then the inflection_point is 1)
+make_inflection_point <- function(data) {
+  data %>%
+    mutate(pair = as.numeric(str_extract(scene, "\\d+"))) %>%
+    group_by(sub, pair) %>%
+    summarise(last_false_round = if (all(is.na(last_false_round))) NA
+                                 else max(last_false_round, na.rm = TRUE),
+              .groups = "drop") %>%
+    mutate(inflection_point = case_when(
+      is.na(last_false_round) ~ 1,          # learned on the first round, so IP is round 1
+      last_false_round == 6   ~ NA_real_,   # still false on round 6, so no IP
+      TRUE                    ~ last_false_round + 1
+    ))
+}
+
+inflection_point_03 <- make_inflection_point(assoc_03_lastfalse)
+inflection_point_04 <- make_inflection_point(assoc_04_lastfalse)
+inflection_point_06 <- make_inflection_point(assoc_06_lastfalse)
+inflection_point_07 <- make_inflection_point(assoc_07_lastfalse)
+inflection_point_08 <- make_inflection_point(assoc_08_lastfalse)
+inflection_point_09 <- make_inflection_point(assoc_09_lastfalse)
+inflection_point_10 <- make_inflection_point(assoc_10_lastfalse)
+inflection_point_11 <- make_inflection_point(assoc_11_lastfalse)
+inflection_point_12 <- make_inflection_point(assoc_12_lastfalse)
+inflection_point_14 <- make_inflection_point(assoc_14_lastfalse)
+
+IP_cum <- rbind(inflection_point_03, inflection_point_04, inflection_point_06,
+                inflection_point_07, inflection_point_08, inflection_point_09,
+                inflection_point_10, inflection_point_11, inflection_point_12, inflection_point_14)
+
+# change names for IP and sleep tables match
+sleep_cum <- sleep_cum %>% 
+  rename(sub = subject)
+sleep_cum_indiv_nights <- sleep_cum_indiv_nights %>%
+  rename(sub = subject)
+sleep_cum_avg <- sleep_cum_avg %>%
+  rename(sub = subject)
+
+#download new csv tables into my thesis folder 
+write.csv(sleep_cum_avg, "/Users/erinmcnair/Desktop/Fall '26 thesis /csv made from code/sleep_cum_avg.csv", row.names = FALSE)
+write.csv(sleep_cum_indiv_nights, "/Users/erinmcnair/Desktop/Fall '26 thesis /csv made from code/sleep_cum_indiv_nights.csv", row.names = FALSE)
+write.csv(sleep_cum, "/Users/erinmcnair/Desktop/Fall '26 thesis /csv made from code/sleep_cum.csv", row.names = FALSE)
+write.csv(IP_cum, "/Users/erinmcnair/Desktop/Fall '26 thesis /csv made from code/IP_cum.csv", row.names = FALSE)
+
+
+# average inflection point per subject (out of 18 pairmates)
+IP_avg <- IP_cum %>%
+  group_by(sub) %>%
+  summarise(avg_inflection_point = mean(inflection_point, na.rm = TRUE))
+
+```
+
+
+```{r}
+# Sleep Quantity for IP (unsimplified)----
+
+# average sleep quantity per subject, joined to the inflection points (subject, avg sleep quant (total sleep duration), and avg IP in one table)
+sleep_quant_IP <- sleep_cum_avg %>%
+  group_by(sub) %>%
+  summarise(avg_sleep = mean(total_sleep_duration)) %>%
+  inner_join(IP_avg, by = "sub")
+
+# ggplot (bar) for average sleep quantity (total sleep duration) and average IP per subject 
+install.packages("tidyverse")
+library(tidyverse)
+
+scale_factor_quant <- max(sleep_quant_IP$avg_sleep) / 6
+
+sleep_quant_IP_bar_plot <- sleep_quant_IP %>%
+  mutate(IP_scaled = avg_inflection_point * scale_factor_quant) %>%
+  pivot_longer(c(avg_sleep, IP_scaled),
+               names_to = "measure", values_to = "value") %>%
+  mutate(measure = factor(measure,
+                          levels = c("avg_sleep", "IP_scaled"),
+                          labels = c("Sleep Quantity", "Average IP"))) %>%
+  ggplot(aes(x = factor(sub), y = value, fill = measure)) +
+  geom_col(position = "dodge") +
+  scale_y_continuous(
+    name = "Average Sleep Duration Over 7 Days (minutes)",
+    sec.axis = sec_axis(~ . / scale_factor_quant,
+                        name = "Average Inflection Point",
+                        breaks = 1:6)
+  ) +
+  scale_fill_manual(values = c("Sleep Quantity" = "navy", "Average IP" ="darkgrey")) +
+  labs(x = "Participant", fill = NULL) +
+  theme_classic() +
+  theme(legend.position = "top")
+
+sleep_quant_IP_bar_plot
+
+
+# scatter plot with Pearson's r for average sleep duration (7 days) vs. average IP per subject
+r_value_avg_quant <- cor(sleep_quant_IP$avg_sleep,
+               sleep_quant_IP$avg_inflection_point,
+               method = "pearson")
+
+sleep_quant_IP_scatter_plot <- sleep_quant_IP %>%
+  ggplot(aes(x = avg_sleep, y = avg_inflection_point)) +
+  geom_point(color = "navy", size = 3) +
+  geom_smooth(method = "lm", se = TRUE, color = "darkgrey") +
+  annotate("text",
+           x = -Inf, y = Inf, hjust = -0.1, vjust = 1.5,
+           label = paste0("r = ", round(r_value_avg_quant, 2))) +
+  labs(x = "Average Sleep Duration Over 7 Days (minutes)",
+       y = "Average Inflection Point (round)") +
+  theme_classic()
+
+sleep_quant_IP_scatter_plot
+
+
+# 7 nights before study sleep quantity (total sleep duration) per subject, joined to the inflection points
+sleep_quant7_IP <- sleep_cum_indiv_nights %>%
+  filter(day == 7) %>%
+  select(sub, night7_sleep = total_sleep_duration) %>%
+  inner_join(IP_avg, by = "sub")
+
+# scatter plot with Pearson's r for 7 nights before sleep duration vs. average IP per subject
+r_value_night7_quant <- cor(sleep_quant7_IP$night7_sleep,
+               sleep_quant7_IP$avg_inflection_point,
+               method = "pearson")
+
+sleep_quant7_IP_scatter_plot <- sleep_quant7_IP %>%
+  ggplot(aes(x = night7_sleep, y = avg_inflection_point)) +
+  geom_point(color = "navy", size = 3) +
+  geom_smooth(method = "lm", se = TRUE, color = "darkgrey") +
+  annotate("text",
+           x = -Inf, y = Inf, hjust = -0.1, vjust = 1.5,
+           label = paste0("r = ", round(r_value_night7_quant, 2))) +
+  labs(x = "7 Nights Before Study Sleep Duration (minutes)",
+       y = "Average Inflection Point (round)") +
+  theme_classic()
+
+sleep_quant7_IP_scatter_plot
+
+# average sleep quantity (total sleep duration) over the 3 nights before study per subject, joined to the inflection points
+sleep_quant3avg_IP <- sleep_cum_indiv_nights %>%
+  filter(day %in% c(1, 2, 3)) %>%
+  group_by(sub) %>%
+  summarise(last3_sleep = mean(total_sleep_duration)) %>%
+  inner_join(IP_avg, by = "sub")
+
+# scatter plot with Pearson's r for 3-nights-before-study sleep duration vs. average IP per subject
+r_value_last3_quant <- cor(sleep_quant3avg_IP$last3_sleep,
+               sleep_quant3avg_IP$avg_inflection_point,
+               method = "pearson")
+
+sleep_quant3avg_IP_scatter_plot <- sleep_quant3avg_IP %>%
+  ggplot(aes(x = last3_sleep, y = avg_inflection_point)) +
+  geom_point(color = "navy", size = 3) +
+  geom_smooth(method = "lm", se = TRUE, color = "darkgrey") +
+  annotate("text",
+           x = -Inf, y = Inf, hjust = -0.1, vjust = 1.5,
+           label = paste0("r = ", round(r_value_last3_quant, 2))) +
+  labs(x = "Average Sleep Duration, 3 Nights Before Study (minutes)",
+       y = "Average Inflection Point (round)") +
+  theme_classic()
+
+sleep_quant3avg_IP_scatter_plot
+
+# 3 nights before study sleep quantity (total sleep duration) per subject, joined to the inflection points
+sleep_quant3_IP <- sleep_cum_indiv_nights %>%
+  filter(day == 3) %>%
+  select(sub, night3_sleep = total_sleep_duration) %>%
+  inner_join(IP_avg, by = "sub")
+
+# scatter plot with Pearson's r for night-3 sleep duration vs. average IP per subject
+r_value_night3_quant <- cor(sleep_quant3_IP$night3_sleep,
+               sleep_quant3_IP$avg_inflection_point,
+               method = "pearson")
+
+sleep_quant3_IP_scatter_plot <- sleep_quant3_IP %>%
+  ggplot(aes(x = night3_sleep, y = avg_inflection_point)) +
+  geom_point(color = "navy", size = 3) +
+  geom_smooth(method = "lm", se = TRUE, color = "darkgrey") +
+  annotate("text",
+           x = -Inf, y = Inf, hjust = -0.1, vjust = 1.5,
+           label = paste0("r = ", round(r_value_night3_quant, 2))) +
+  labs(x = "3 Nights Before Study Sleep Duration (minutes)",
+       y = "Average Inflection Point (round)") +
+  theme_classic()
+
+sleep_quant3_IP_scatter_plot
+
+# 1 night before study sleep quantity (total sleep duration) per subject, joined to the inflection points
+sleep_quant1_IP <- sleep_cum_indiv_nights %>%
+  filter(day == 1) %>%
+  select(sub, night1_sleep = total_sleep_duration) %>%
+  inner_join(IP_avg, by = "sub")
+
+# scatter plot with Pearson's r for 1-night-before sleep duration vs. average IP per subject
+r_value_night1_quant <- cor(sleep_quant1_IP$night1_sleep,
+               sleep_quant1_IP$avg_inflection_point,
+               method = "pearson")
+
+sleep_quant1_IP_scatter_plot <- sleep_quant1_IP %>%
+  ggplot(aes(x = night1_sleep, y = avg_inflection_point)) +
+  geom_point(color = "navy", size = 3) +
+  geom_smooth(method = "lm", se = TRUE, color = "darkgrey") +
+  annotate("text",
+           x = -Inf, y = Inf, hjust = -0.1, vjust = 1.5,
+           label = paste0("r = ", round(r_value_night1_quant, 2))) +
+  labs(x = "1 Night Before Study Sleep Duration (minutes)",
+       y = "Average Inflection Point (round)") +
+  theme_classic()
+
+sleep_quant1_IP_scatter_plot
+
+```
+
+```{r}
+# Sleep Quality for IP (unsimplified) ----
+
+# average sleep quality per subject, joined to the inflection points (subject, avg sleep quality (efficiency), and avg IP in one table)
+sleep_qual_IP <- sleep_cum_avg %>%
+  group_by(sub) %>%
+  summarise(avg_efficiency = mean(sleep_efficiency)) %>%
+  inner_join(IP_avg, by = "sub")
+
+
+# ggplot (bar) for average sleep quality (efficiency) and average IP per subject
+install.packages("tidyverse")
+library(tidyverse)
+
+scale_factor_eff <- max(sleep_qual_IP$avg_efficiency) / 6
+
+sleep_qual_IP_bar_plot <- sleep_qual_IP %>%
+  mutate(IP_scaled = avg_inflection_point * scale_factor_eff) %>%
+  pivot_longer(c(avg_efficiency, IP_scaled),
+               names_to = "measure", values_to = "value") %>%
+  mutate(measure = factor(measure,
+                          levels = c("avg_efficiency", "IP_scaled"),
+                          labels = c("Sleep Quality", "Average IP"))) %>%
+  ggplot(aes(x = factor(sub), y = value, fill = measure)) +
+  geom_col(position = "dodge") +
+  scale_y_continuous(
+    name = "Average Sleep Efficiency (%) Over 7 Days ",
+    sec.axis = sec_axis(~ . / scale_factor_eff,
+                        name = "Average Inflection Point (round)",
+                        breaks = 1:6)
+  ) +
+  scale_fill_manual(values = c("Sleep Quality" = "orange", "Average IP" = "darkgrey")) +
+  labs(x = "Participant", fill = NULL) +
+  theme_classic() +
+  theme(legend.position = "top")
+
+sleep_qual_IP_bar_plot
+
+# scatter plot with Pearson's r for average sleep quality (over the 7 days) and average IP 
+r_value_avg_qual <- cor(sleep_qual_IP$avg_efficiency,
+               sleep_qual_IP$avg_inflection_point,
+               method = "pearson")
+
+sleep_qual_IP_scatter_plot <- sleep_qual_IP %>%
+  ggplot(aes(x = avg_efficiency, y = avg_inflection_point)) +
+  geom_point(color = "orange", size = 3) +
+  geom_smooth(method = "lm", se = TRUE, color = "darkgrey") +
+  annotate("text",
+           x = -Inf, y = Inf, hjust = -0.1, vjust = 1.5,
+           label = paste0("r = ", round(r_value_avg_qual, 2))) +
+  labs(x = "Average Sleep Efficiency (%) Over 7 Days",
+       y = "Average Inflection Point (round)") +
+  theme_classic()
+
+sleep_qual_IP_scatter_plot
+
+# 7 nights before study sleep quality (sleep efficiency %) per subject, joined to the inflection points
+sleep_qual7_IP <- sleep_cum_indiv_nights %>%
+  filter(day == 7) %>%
+  select(sub, night7_efficiency = sleep_efficiency) %>%
+  inner_join(IP_avg, by = "sub")
+
+# scatter plot with Pearson's r for 7 nights before sleep efficiency vs. average IP per subject
+r_value_night7_qual <- cor(sleep_qual7_IP$night7_efficiency,
+               sleep_qual7_IP$avg_inflection_point,
+               method = "pearson")
+
+sleep_qual7_IP_scatter_plot <- sleep_qual7_IP %>%
+  ggplot(aes(x = night7_efficiency, y = avg_inflection_point)) +
+  geom_point(color = "orange", size = 3) +
+  geom_smooth(method = "lm", se = TRUE, color = "darkgrey") +
+  annotate("text",
+           x = -Inf, y = Inf, hjust = -0.1, vjust = 1.5,
+           label = paste0("r = ", round(r_value_night7_qual, 2))) +
+  labs(x = "7 Nights Before Study Sleep Efficiency (%)",
+       y = "Average Inflection Point (round)") +
+  theme_classic()
+
+sleep_qual7_IP_scatter_plot
+
+
+# average sleep quality (sleep efficiency %) over the 3 nights before study per subject, joined to the inflection points
+sleep_qual3avg_IP <- sleep_cum_indiv_nights %>%
+  filter(day %in% c(1, 2, 3)) %>%
+  group_by(sub) %>%
+  summarise(last3_efficiency = mean(sleep_efficiency)) %>%
+  inner_join(IP_avg, by = "sub")
+
+# scatter plot with Pearson's r for 3-nights-before-study sleep efficiency vs. average IP per subject
+r_value_last3_qual <- cor(sleep_qual3avg_IP$last3_efficiency,
+               sleep_qual3avg_IP$avg_inflection_point,
+               method = "pearson")
+
+sleep_qual3avg_IP_scatter_plot <- sleep_qual3avg_IP %>%
+  ggplot(aes(x = last3_efficiency, y = avg_inflection_point)) +
+  geom_point(color = "orange", size = 3) +
+  geom_smooth(method = "lm", se = TRUE, color = "darkgrey") +
+  annotate("text",
+           x = -Inf, y = Inf, hjust = -0.1, vjust = 1.5,
+           label = paste0("r = ", round(r_value_last3_qual, 2))) +
+  labs(x = "Average Sleep Efficiency (%), 3 Nights Before Study",
+       y = "Average Inflection Point (round)") +
+  theme_classic()
+
+sleep_qual3avg_IP_scatter_plot
+
+# 3 nights before study sleep quality (sleep efficiency %) per subject, joined to the inflection points
+sleep_qual3_IP <- sleep_cum_indiv_nights %>%
+  filter(day == 3) %>%
+  select(sub, night3_efficiency = sleep_efficiency) %>%
+  inner_join(IP_avg, by = "sub")
+
+# scatter plot with Pearson's r for night-3 sleep efficiency vs. average IP per subject
+r_value_night3_qual <- cor(sleep_qual3_IP$night3_efficiency,
+               sleep_qual3_IP$avg_inflection_point,
+               method = "pearson")
+
+sleep_qual3_IP_scatter_plot <- sleep_qual3_IP %>%
+  ggplot(aes(x = night3_efficiency, y = avg_inflection_point)) +
+  geom_point(color = "orange", size = 3) +
+  geom_smooth(method = "lm", se = TRUE, color = "darkgrey") +
+  annotate("text",
+           x = -Inf, y = Inf, hjust = -0.1, vjust = 1.5,
+           label = paste0("r = ", round(r_value_night3_qual, 2))) +
+  labs(x = "3 Nights Before Study Sleep Efficiency (%)",
+       y = "Average Inflection Point (round)") +
+  theme_classic()
+
+sleep_qual3_IP_scatter_plot
+
+
+# 1 night before study sleep quality (sleep efficiency %) per subject, joined to the inflection points
+sleep_qual1_IP <- sleep_cum_indiv_nights %>%
+  filter(day == 1) %>%
+  select(sub, night1_efficiency = sleep_efficiency) %>%
+  inner_join(IP_avg, by = "sub")
+
+# scatter plot with Pearson's r for 1-night-before sleep efficiency vs. average IP per subject
+r_value_night1_qual <- cor(sleep_qual1_IP$night1_efficiency,
+               sleep_qual1_IP$avg_inflection_point,
+               method = "pearson")
+
+sleep_qual1_IP_scatter_plot <- sleep_qual1_IP %>%
+  ggplot(aes(x = night1_efficiency, y = avg_inflection_point)) +
+  geom_point(color = "orange", size = 3) +
+  geom_smooth(method = "lm", se = TRUE, color = "darkgrey") +
+  annotate("text",
+           x = -Inf, y = Inf, hjust = -0.1, vjust = 1.5,
+           label = paste0("r = ", round(r_value_night1_qual, 2))) +
+  labs(x = "1 Night Before Study Sleep Efficiency (%)",
+       y = "Average Inflection Point (round)") +
+  theme_classic()
+
+sleep_qual1_IP_scatter_plot
+```
+
+```{r}
+# WASO for IP (unsimplified)----
+
+# average WASO count per subject, joined to the inflection points (subject, avg WASO_count, and avg IP in one table)
+waso_count_IP <- sleep_cum_avg %>%
+  group_by(sub) %>%
+  summarise(avg_waso_count = mean(WASO_count)) %>%
+  inner_join(IP_avg, by = "sub")
+
+# ggplot (bar) for average WASO count and average IP per subject
+install.packages("tidyverse")
+library(tidyverse)
+
+scale_factor_waso <- max(waso_count_IP$avg_waso_count) / 6
+
+waso_count_IP_bar_plot <- waso_count_IP %>%
+  mutate(IP_scaled = avg_inflection_point * scale_factor_waso) %>%
+  pivot_longer(c(avg_waso_count, IP_scaled),
+               names_to = "measure", values_to = "value") %>%
+  mutate(measure = factor(measure,
+                          levels = c("avg_waso_count", "IP_scaled"),
+                          labels = c("WASO count", "Average IP"))) %>%
+  ggplot(aes(x = factor(sub), y = value, fill = measure)) +
+  geom_col(position = "dodge") +
+  scale_y_continuous(
+    name = "Average WASO (awakenings after sleep onset) Count Over 7 Days",
+    sec.axis = sec_axis(~ . / scale_factor_waso,
+                        name = "Average Inflection Point (round)",
+                        breaks = 1:6)
+  ) +
+  scale_fill_manual(values = c("WASO count" = "darkgreen", "Average IP" = "darkgrey")) +
+  labs(x = "Participant", fill = NULL) +
+  theme_classic() +
+  theme(legend.position = "top")
+
+waso_count_IP_bar_plot
+
+# scatter plot with Pearson's r for average WASO (over the 7 days) and average IP 
+r_value_avg_WASO <- cor(waso_count_IP$avg_waso_count,
+               waso_count_IP$avg_inflection_point,
+               method = "pearson")
+
+waso_count_IP_scatter_plot <- waso_count_IP %>%
+  ggplot(aes(x = avg_waso_count, y = avg_inflection_point)) +
+  geom_point(color = "darkgreen", size = 3) +
+  geom_smooth(method = "lm", se = TRUE, color = "darkgrey") +
+  annotate("text",
+           x = -Inf, y = Inf, hjust = -0.1, vjust = 1.5,
+           label = paste0("r = ", round(r_value_avg_WASO, 2))) +
+  labs(x = "Average WASO (awakenings after sleep onset) Count Over 7 Days",
+       y = "Average Inflection Point (round)") +
+  theme_classic()
+
+waso_count_IP_scatter_plot
+
+# 7 nights before study WASO count per subject, joined to the inflection points
+waso_count7_IP <- sleep_cum_indiv_nights %>%
+  filter(day == 7) %>%
+  select(sub, night7_waso = WASO_count) %>%
+  inner_join(IP_avg, by = "sub")
+
+# scatter plot with Pearson's r for 7 nights before WASO count vs. average IP per subject
+r_value_night7_waso <- cor(waso_count7_IP$night7_waso,
+               waso_count7_IP$avg_inflection_point,
+               method = "pearson")
+
+waso_count7_IP_scatter_plot <- waso_count7_IP %>%
+  ggplot(aes(x = night7_waso, y = avg_inflection_point)) +
+  geom_point(color = "darkgreen", size = 3) +
+  geom_smooth(method = "lm", se = TRUE, color = "darkgrey") +
+  annotate("text",
+           x = -Inf, y = Inf, hjust = -0.1, vjust = 1.5,
+           label = paste0("r = ", round(r_value_night7_waso, 2))) +
+  labs(x = "7 Nights Before Study WASO Count",
+       y = "Average Inflection Point (round)") +
+  theme_classic()
+
+waso_count7_IP_scatter_plot
+
+
+# average WASO count over the 3 nights before study per subject, joined to the inflection points
+waso_count3avg_IP <- sleep_cum_indiv_nights %>%
+  filter(day %in% c(1, 2, 3)) %>%
+  group_by(sub) %>%
+  summarise(last3_waso = mean(WASO_count)) %>%
+  inner_join(IP_avg, by = "sub")
+
+# scatter plot with Pearson's r for 3-nights-before-study WASO count vs. average IP per subject
+r_value_last3_waso <- cor(waso_count3avg_IP$last3_waso,
+               waso_count3avg_IP$avg_inflection_point,
+               method = "pearson")
+
+waso_count3avg_IP_scatter_plot <- waso_count3avg_IP %>%
+  ggplot(aes(x = last3_waso, y = avg_inflection_point)) +
+  geom_point(color = "darkgreen", size = 3) +
+  geom_smooth(method = "lm", se = TRUE, color = "darkgrey") +
+  annotate("text",
+           x = -Inf, y = Inf, hjust = -0.1, vjust = 1.5,
+           label = paste0("r = ", round(r_value_last3_waso, 2))) +
+  labs(x = "Average WASO Count, 3 Nights Before Study",
+       y = "Average Inflection Point (round)") +
+  theme_classic()
+
+waso_count3avg_IP_scatter_plot
+
+
+# 3 nights before study WASO count per subject, joined to the inflection points
+waso_count3_IP <- sleep_cum_indiv_nights %>%
+  filter(day == 3) %>%
+  select(sub, night3_waso = WASO_count) %>%
+  inner_join(IP_avg, by = "sub")
+
+# scatter plot with Pearson's r for night-3 WASO count vs. average IP per subject
+r_value_night3_waso <- cor(waso_count3_IP$night3_waso,
+               waso_count3_IP$avg_inflection_point,
+               method = "pearson")
+
+waso_count3_IP_scatter_plot <- waso_count3_IP %>%
+  ggplot(aes(x = night3_waso, y = avg_inflection_point)) +
+  geom_point(color = "darkgreen", size = 3) +
+  geom_smooth(method = "lm", se = TRUE, color = "darkgrey") +
+  annotate("text",
+           x = -Inf, y = Inf, hjust = -0.1, vjust = 1.5,
+           label = paste0("r = ", round(r_value_night3_waso, 2))) +
+  labs(x = "3 Nights Before Study WASO Count",
+       y = "Average Inflection Point (round)") +
+  theme_classic()
+
+waso_count3_IP_scatter_plot
+
+
+# 1 night before study WASO count per subject, joined to the inflection points
+waso_count1_IP <- sleep_cum_indiv_nights %>%
+  filter(day == 1) %>%
+  select(sub, night1_waso = WASO_count) %>%
+  inner_join(IP_avg, by = "sub")
+
+# scatter plot with Pearson's r for 1-night-before WASO count vs. average IP per subject
+r_value_night1_waso <- cor(waso_count1_IP$night1_waso,
+               waso_count1_IP$avg_inflection_point,
+               method = "pearson")
+
+waso_count1_IP_scatter_plot <- waso_count1_IP %>%
+  ggplot(aes(x = night1_waso, y = avg_inflection_point)) +
+  geom_point(color = "darkgreen", size = 3) +
+  geom_smooth(method = "lm", se = TRUE, color = "darkgrey") +
+  annotate("text",
+           x = -Inf, y = Inf, hjust = -0.1, vjust = 1.5,
+           label = paste0("r = ", round(r_value_night1_waso, 2))) +
+  labs(x = "1 Night Before Study WASO Count",
+       y = "Average Inflection Point (round)") +
+  theme_classic()
+
+waso_count1_IP_scatter_plot
+
+
+# average WASO duration per subject, joined to the inflection points
+waso_dur_IP <- sleep_cum_avg %>%
+  group_by(sub) %>%
+  summarise(avg_waso_dur = mean(WASO_duration)) %>%
+  inner_join(IP_avg, by = "sub")
+
+# ggplot (bar) for average WASO duration and average IP per subject
+install.packages("tidyverse")
+library(tidyverse)
+
+scale_factor_waso_dur <- max(waso_dur_IP$avg_waso_dur) / 6
+
+waso_dur_IP_bar_plot <- waso_dur_IP %>%
+  mutate(IP_scaled = avg_inflection_point * scale_factor_waso_dur) %>%
+  pivot_longer(c(avg_waso_dur, IP_scaled),
+               names_to = "measure", values_to = "value") %>%
+  mutate(measure = factor(measure,
+                          levels = c("avg_waso_dur", "IP_scaled"),
+                          labels = c("WASO duration", "Average IP"))) %>%
+  ggplot(aes(x = factor(sub), y = value, fill = measure)) +
+  geom_col(position = "dodge") +
+  scale_y_continuous(
+    name = "Average WASO (wake after sleep onset) Duration (minutes) Over 7 Days",
+    sec.axis = sec_axis(~ . / scale_factor_waso_dur,
+                        name = "Average Inflection Point (round)",
+                        breaks = 1:6)
+  ) +
+  scale_fill_manual(values = c("WASO duration" = "darkred", "Average IP" = "darkgrey")) +
+  labs(x = "Participant", fill = NULL) +
+  theme_classic() +
+  theme(legend.position = "top")
+
+waso_dur_IP_bar_plot
+
+# scatter plot with Pearson's r for average WASO duration (over the 7 days) and average IP
+r_value_avg_WASO_dur <- cor(waso_dur_IP$avg_waso_dur,
+               waso_dur_IP$avg_inflection_point,
+               method = "pearson")
+
+waso_dur_IP_scatter_plot <- waso_dur_IP %>%
+  ggplot(aes(x = avg_waso_dur, y = avg_inflection_point)) +
+  geom_point(color = "darkred", size = 3) +
+  geom_smooth(method = "lm", se = TRUE, color = "darkgrey") +
+  annotate("text",
+           x = -Inf, y = Inf, hjust = -0.1, vjust = 1.5,
+           label = paste0("r = ", round(r_value_avg_WASO_dur, 2))) +
+  labs(x = "Average WASO (wake after sleep onset) Duration (minutes) Over 7 Days",
+       y = "Average Inflection Point (round)") +
+  theme_classic()
+
+waso_dur_IP_scatter_plot
+
+# 7 nights before study WASO duration per subject, joined to the inflection points
+waso_dur7_IP <- sleep_cum_indiv_nights %>%
+  filter(day == 7) %>%
+  select(sub, night7_waso_dur = WASO_duration) %>%
+  inner_join(IP_avg, by = "sub")
+
+# scatter plot with Pearson's r for 7 nights before WASO duration vs. average IP per subject
+r_value_night7_waso_dur <- cor(waso_dur7_IP$night7_waso_dur,
+               waso_dur7_IP$avg_inflection_point,
+               method = "pearson")
+
+waso_dur7_IP_scatter_plot <- waso_dur7_IP %>%
+  ggplot(aes(x = night7_waso_dur, y = avg_inflection_point)) +
+  geom_point(color = "darkred", size = 3) +
+  geom_smooth(method = "lm", se = TRUE, color = "darkgrey") +
+  annotate("text",
+           x = -Inf, y = Inf, hjust = -0.1, vjust = 1.5,
+           label = paste0("r = ", round(r_value_night7_waso_dur, 2))) +
+  labs(x = "7 Nights Before Study WASO Duration (minutes)",
+       y = "Average Inflection Point (round)") +
+  theme_classic()
+
+waso_dur7_IP_scatter_plot
+
+
+# average WASO duration over the 3 nights before study per subject, joined to the inflection points
+waso_dur3avg_IP <- sleep_cum_indiv_nights %>%
+  filter(day %in% c(1, 2, 3)) %>%
+  group_by(sub) %>%
+  summarise(last3_waso_dur = mean(WASO_duration)) %>%
+  inner_join(IP_avg, by = "sub")
+
+# scatter plot with Pearson's r for 3-nights-before-study WASO duration vs. average IP per subject
+r_value_last3_waso_dur <- cor(waso_dur3avg_IP$last3_waso_dur,
+               waso_dur3avg_IP$avg_inflection_point,
+               method = "pearson")
+
+waso_dur3avg_IP_scatter_plot <- waso_dur3avg_IP %>%
+  ggplot(aes(x = last3_waso_dur, y = avg_inflection_point)) +
+  geom_point(color = "darkred", size = 3) +
+  geom_smooth(method = "lm", se = TRUE, color = "darkgrey") +
+  annotate("text",
+           x = -Inf, y = Inf, hjust = -0.1, vjust = 1.5,
+           label = paste0("r = ", round(r_value_last3_waso_dur, 2))) +
+  labs(x = "Average WASO Duration (minutes), 3 Nights Before Study",
+       y = "Average Inflection Point (round)") +
+  theme_classic()
+
+waso_dur3avg_IP_scatter_plot
+
+
+# 3 nights before study WASO duration per subject, joined to the inflection points
+waso_dur3_IP <- sleep_cum_indiv_nights %>%
+  filter(day == 3) %>%
+  select(sub, night3_waso_dur = WASO_duration) %>%
+  inner_join(IP_avg, by = "sub")
+
+# scatter plot with Pearson's r for night-3 WASO duration vs. average IP per subject
+r_value_night3_waso_dur <- cor(waso_dur3_IP$night3_waso_dur,
+               waso_dur3_IP$avg_inflection_point,
+               method = "pearson")
+
+waso_dur3_IP_scatter_plot <- waso_dur3_IP %>%
+  ggplot(aes(x = night3_waso_dur, y = avg_inflection_point)) +
+  geom_point(color = "darkred", size = 3) +
+  geom_smooth(method = "lm", se = TRUE, color = "darkgrey") +
+  annotate("text",
+           x = -Inf, y = Inf, hjust = -0.1, vjust = 1.5,
+           label = paste0("r = ", round(r_value_night3_waso_dur, 2))) +
+  labs(x = "3 Nights Before Study WASO Duration (minutes)",
+       y = "Average Inflection Point (round)") +
+  theme_classic()
+
+waso_dur3_IP_scatter_plot
+
+
+# 1 night before study WASO duration per subject, joined to the inflection points
+waso_dur1_IP <- sleep_cum_indiv_nights %>%
+  filter(day == 1) %>%
+  select(sub, night1_waso_dur = WASO_duration) %>%
+  inner_join(IP_avg, by = "sub")
+
+# scatter plot with Pearson's r for 1-night-before WASO duration vs. average IP per subject
+r_value_night1_waso_dur <- cor(waso_dur1_IP$night1_waso_dur,
+               waso_dur1_IP$avg_inflection_point,
+               method = "pearson")
+
+waso_dur1_IP_scatter_plot <- waso_dur1_IP %>%
+  ggplot(aes(x = night1_waso_dur, y = avg_inflection_point)) +
+  geom_point(color = "darkred", size = 3) +
+  geom_smooth(method = "lm", se = TRUE, color = "darkgrey") +
+  annotate("text",
+           x = -Inf, y = Inf, hjust = -0.1, vjust = 1.5,
+           label = paste0("r = ", round(r_value_night1_waso_dur, 2))) +
+  labs(x = "1 Night Before Study WASO Duration (minutes)",
+       y = "Average Inflection Point (round)") +
+  theme_classic()
+
+waso_dur1_IP_scatter_plot
+
+```
+
+```{r}
+# Simplified IP code with quant, qual, and waso in one place ----
+
+library(tidyverse)
+
+# build a function so I can combine the specific sleep statics I want (col), the night(s) I want to include(days), and the average IP of each participant(IP_avg) 
+  # null=TRUE --> use sleep_cum_avg (default); otherwise, use sleep_cum_indiv_nights to choose which specific nights I want to be including 
+build_ip <- function(col, days = NULL) {
+  src <- if (is.null(days)) sleep_cum_avg else filter(sleep_cum_indiv_nights, day %in% days)
+  src %>%
+    group_by(sub) %>%
+    summarise(value = mean(.data[[col]]), .groups = "drop") %>%
+    inner_join(IP_avg, by = "sub")
+}
+
+# Scatter plot + Pearson r for any measure / window
+plot_ip <- function(col, days = NULL, color, xlab) {
+  d <- build_ip(col, days)
+  r <- cor(d$value, d$avg_inflection_point)
+  ggplot(d, aes(value, avg_inflection_point)) +
+    geom_point(color = color, size = 3) +
+    geom_smooth(method = "lm", se = TRUE, color = "darkgrey") +
+    annotate("text", x = -Inf, y = Inf, hjust = -0.1, vjust = 1.5,
+             label = paste0("r = ", round(r, 2))) +
+    labs(x = xlab, y = "Average Inflection Point (round)") +
+    theme_classic()
+}
+
+install.packages("patchwork")
+library(patchwork)
+
+# Sleep Quantity (navy) 
+
+p1 <- plot_ip("total_sleep_duration", NULL,      "navy", "Average Sleep Duration Over 7 Days (min)")
+p2 <- plot_ip("total_sleep_duration", 7,         "navy", "7 Nights Before Study Sleep Duration (min)")
+p3 <- plot_ip("total_sleep_duration", c(1,2,3),  "navy", "Average Sleep Duration, 3 Nights Before (min)")
+p4 <-plot_ip("total_sleep_duration", 3,         "navy", "3 Nights Before Study Sleep Duration (min)")
+p5 <- plot_ip("total_sleep_duration", 1,         "navy", "1 Night Before Study Sleep Duration (min)")
+
+(p1 + p2 + p3 + p4 + p5) +
+  plot_layout(ncol = 3) +
+  plot_annotation(title = "Sleep Duration vs. Average Inflection Point")
+
+# Sleep Quality (orange) 
+
+p6 <- plot_ip("sleep_efficiency", NULL,     "orange", "Average Sleep Efficiency Over 7 Days (%)")
+p7 <- plot_ip("sleep_efficiency", 7,        "orange", "7 Nights Before Study Sleep Efficiency (%)")
+p8 <- plot_ip("sleep_efficiency", c(1,2,3), "orange", "Average Sleep Efficiency, 3 Nights Before (%)")
+p9 <- plot_ip("sleep_efficiency", 3,        "orange", "3 Nights Before Study Sleep Efficiency (%)")
+p10 <- plot_ip("sleep_efficiency", 1,        "orange", "1 Night Before Study Sleep Efficiency (%)")
+
+(p6 + p7 + p8 + p9 + p10) +
+  plot_layout(ncol = 3) +
+  plot_annotation(title = "Sleep Efficiency (%) vs. Average Inflection Point")
+
+
+# WASO count (darkgreen) 
+
+p11 <- plot_ip("WASO_count", NULL,     "darkgreen", "Average WASO Count Over 7 Days")
+p12 <- plot_ip("WASO_count", 7,        "darkgreen", "7 Nights Before Study WASO Count")
+p13 <- plot_ip("WASO_count", c(1,2,3), "darkgreen", "Average WASO Count, 3 Nights Before")
+p14 <- plot_ip("WASO_count", 3,        "darkgreen", "3 Nights Before Study WASO Count")
+p15 <- plot_ip("WASO_count", 1,        "darkgreen", "1 Night Before Study WASO Count")
+
+(p11 + p12 + p13 + p14 + p15) +
+  plot_layout(ncol = 3) +
+  plot_annotation(title = "WASO (wake after sleep onset) Count vs. Average Inflection Point")
+
+
+
+# WASO duration (darkred)
+p16 <- plot_ip("WASO_duration", NULL,     "darkred", "Average WASO Duration (min) Over 7 Days")
+p17 <- plot_ip("WASO_duration", 7,        "darkred", "7 Nights Before Study WASO Duration (min)")
+p18 <- plot_ip("WASO_duration", c(1,2,3), "darkred", "Average WASO Duration, 3 Nights Before (min)")
+p19 <- plot_ip("WASO_duration", 3,        "darkred", "3 Nights Before Study WASO Duration (min)")
+p20 <- plot_ip("WASO_duration", 1,        "darkred", "1 Night Before Study WASO Duration (min)")
+
+(p16 + p17 + p18 + p19 + p20) +
+  plot_layout(ncol = 3) +
+  plot_annotation(title = "WASO (wake after sleep onset) Duration vs. Average Inflection Point")
+
+# # all r values in one table
+# 
+# windows <- tibble(window = c("7-night avg","night 7","nights 1–3 avg","night 3","night 1"),
+#                   days   = list(NULL, 7, c(1,2,3), 3, 1))
+# measures <- c("total_sleep_duration", "sleep_efficiency", "WASO_count")
+# 
+# r_table <- expand_grid(measure = measures, w = seq_len(nrow(windows))) %>%
+#   mutate(window = windows$window[w],
+#          r = map2_dbl(measure, w, ~ {
+#            d <- build_ip(.x, windows$days[[.y]])
+#            cor(d$value, d$avg_inflection_point)
+#          })) %>%
+#   select(measure, window, r)
+# 
+# r_table
+```
+
+```{r}
+# Simulated IP Data ----
+
+# first is data that DOES support my hypothesis 
+#load csv's that claude made me 
+sim_sleep_cum_avg <- read_csv("/Users//erinmcnair/Desktop/Fall '26 thesis /simulated data/sim_sleep_cum_avg.csv")
+sim_sleep_cum_indiv_nights <- read_csv("/Users//erinmcnair/Desktop/Fall '26 thesis /simulated data/sim_sleep_cum_indiv_nights.csv")
+sim_IP_avg <- read_csv("/Users//erinmcnair/Desktop/Fall '26 thesis /simulated data/sim_IP_avg.csv")
+
+# use code from block above but change it to simulated data 
+build_ip_sim <- function(col, days = NULL) {
+  src <- if (is.null(days)) sim_sleep_cum_avg else filter(sim_sleep_cum_indiv_nights, day %in% days)
+  src %>%
+    group_by(sub) %>%
+    summarise(value = mean(.data[[col]]), .groups = "drop") %>%
+    inner_join(sim_IP_avg, by = "sub")
+}
+
+plot_ip_sim <- function(col, days = NULL, color, xlab) {
+  d <- build_ip_sim(col, days)
+  r <- cor(d$value, d$avg_inflection_point)
+  ggplot(d, aes(value, avg_inflection_point)) +
+    geom_point(color = color, size = 3) +
+    geom_smooth(method = "lm", se = TRUE, color = "darkgrey") +
+    annotate("text", x = -Inf, y = Inf, hjust = -0.1, vjust = 1.5,
+             label = paste0("r = ", round(r, 2))) +
+    labs(x = xlab, y = "Average Inflection Point (round)",
+         subtitle = "Simulated data") +
+    theme_classic()
+}
+
+#  Simulated Sleep Quantity (navy) 
+
+p41 <- plot_ip_sim("total_sleep_duration", NULL,      "navy", "Average Sleep Duration Over 7 Days (min)")
+p42 <- plot_ip_sim("total_sleep_duration", 7,         "navy", "7 Nights Before Study Sleep Duration (min)")
+p43 <- plot_ip_sim("total_sleep_duration", c(1,2,3),  "navy", "Average Sleep Duration, 3 Nights Before (min)")
+p44 <-plot_ip_sim("total_sleep_duration", 3,         "navy", "3 Nights Before Study Sleep Duration (min)")
+p45 <- plot_ip_sim("total_sleep_duration", 1,         "navy", "1 Night Before Study Sleep Duration (min)")
+
+# Simulated Sleep Quality (orange) 
+
+p46 <- plot_ip_sim("sleep_efficiency", NULL,     "orange", "Average Sleep Efficiency Over 7 Days (%)")
+p47 <- plot_ip_sim("sleep_efficiency", 7,        "orange", "7 Nights Before Study Sleep Efficiency (%)")
+p48 <- plot_ip_sim("sleep_efficiency", c(1,2,3), "orange", "Average Sleep Efficiency, 3 Nights Before (%)")
+p49 <- plot_ip_sim("sleep_efficiency", 3,        "orange", "3 Nights Before Study Sleep Efficiency (%)")
+p50 <- plot_ip_sim("sleep_efficiency", 1,        "orange", "1 Night Before Study Sleep Efficiency (%)")
+
+# Simulated WASO count (darkgreen) 
+
+p51 <- plot_ip_sim("WASO_count", NULL,     "darkgreen", "Average WASO Count Over 7 Days")
+p52 <- plot_ip_sim("WASO_count", 7,        "darkgreen", "7 Nights Before Study WASO Count")
+p53 <- plot_ip_sim("WASO_count", c(1,2,3), "darkgreen", "Average WASO Count, 3 Nights Before")
+p54 <- plot_ip_sim("WASO_count", 3,        "darkgreen", "3 Nights Before Study WASO Count")
+p55 <- plot_ip_sim("WASO_count", 1,        "darkgreen", "1 Night Before Study WASO Count")
+
+# Simulated WASO duration (darkred)
+p56 <- plot_ip_sim("WASO_duration", NULL,     "darkred", "Average WASO Duration (min) Over 7 Days")
+p57 <- plot_ip_sim("WASO_duration", 7,        "darkred", "7 Nights Before Study WASO Duration (min)")
+p58 <- plot_ip_sim("WASO_duration", c(1,2,3), "darkred", "Average WASO Duration, 3 Nights Before (min)")
+p59 <- plot_ip_sim("WASO_duration", 3,        "darkred", "3 Nights Before Study WASO Duration (min)")
+p60 <- plot_ip_sim("WASO_duration", 1,        "darkred", "1 Night Before Study WASO Duration (min)")
+
+# # all simulated r values in one table 
+# 
+# windows <- tibble(window = c("7-night avg","night 7","nights 1–3 avg","night 3","night 1"),
+#                   days   = list(NULL, 7, c(1,2,3), 3, 1))
+# measures <- c("total_sleep_duration", "sleep_efficiency", "WASO_count")
+# 
+# r_table_sim <- expand_grid(measure = measures, w = seq_len(nrow(windows))) %>%
+#   mutate(window = windows$window[w],
+#          r = map2_dbl(measure, w, ~ {
+#            d <- build_ip_sim(.x, windows$days[[.y]])
+#            cor(d$value, d$avg_inflection_point)
+#          })) %>%
+#   select(measure, window, r)
+# 
+# r_table_sim
+
+# now is data that does not support my hypothesis/supports the null hypothesis
+#load csv's that claude made me 
+null_sleep_cum_avg <- read_csv("/Users/erinmcnair/Desktop/Fall '26 thesis /simulated data/null_sleep_cum_avg.csv")
+null_sleep_cum_indiv_nights <- read_csv("/Users/erinmcnair/Desktop/Fall '26 thesis /simulated data/null_sleep_cum_indiv_nights.csv")
+
+build_null_ip <- function(col, days = NULL) {
+  src <- if (is.null(days)) null_sleep_cum_avg else filter(null_sleep_cum_indiv_nights, day %in% days)
+  src %>%
+    group_by(sub) %>%
+    summarise(value = mean(.data[[col]]), .groups = "drop") %>%
+    inner_join(sim_IP_avg, by = "sub")
+}
+
+plot_null_ip <- function(col, days = NULL, color, xlab) {
+  d <- build_null_ip(col, days)
+  r <- cor(d$value, d$avg_inflection_point)
+  ggplot(d, aes(value, avg_inflection_point)) +
+    geom_point(color = color, size = 3) +
+    geom_smooth(method = "lm", se = TRUE, color = "darkgrey") +
+    annotate("text", x = -Inf, y = Inf, hjust = -0.1, vjust = 1.5,
+             label = paste0("r = ", round(r, 2))) +
+    labs(x = xlab, y = "Average Inflection Point (round)",
+         subtitle = "Simulated data (null)") +
+    theme_classic()
+}
+
+p61 <- plot_null_ip("total_sleep_duration", NULL,      "navy", "Average Sleep Duration Over 7 Days (min)")
+p62 <- plot_null_ip("total_sleep_duration", 7,         "navy", "7 Nights Before Study Sleep Duration (min)")
+p63 <- plot_null_ip("total_sleep_duration", c(1,2,3),  "navy", "Average Sleep Duration, 3 Nights Before (min)")
+p64 <- plot_null_ip("total_sleep_duration", 3,         "navy", "3 Nights Before Study Sleep Duration (min)")
+p65 <- plot_null_ip("total_sleep_duration", 1,         "navy", "1 Night Before Study Sleep Duration (min)")
+
+(p41 + p42 + p43 + p44 + p45 + p61 + p62 + p63 + p64 + p65) +
+  plot_layout(ncol = 3) +
+  plot_annotation(title = "Sleep Duration vs. Average Inflection Point")
+
+p66 <- plot_null_ip("sleep_efficiency", NULL,     "orange", "Average Sleep Efficiency Over 7 Days (%)")
+p67 <- plot_null_ip("sleep_efficiency", 7,        "orange", "7 Nights Before Study Sleep Efficiency (%)")
+p68 <- plot_null_ip("sleep_efficiency", c(1,2,3), "orange", "Average Sleep Efficiency, 3 Nights Before (%)")
+p69 <- plot_null_ip("sleep_efficiency", 3,        "orange", "3 Nights Before Study Sleep Efficiency (%)")
+p70 <- plot_null_ip("sleep_efficiency", 1,        "orange", "1 Night Before Study Sleep Efficiency (%)")
+
+(p46 + p47 + p48 + p49 + p50 + p66 + p67 + p68 + p69 + p70) +
+  plot_layout(ncol = 3) +
+  plot_annotation(title = "Sleep Efficiency (%) vs. Average Inflection Point")
+
+p71 <- plot_null_ip("WASO_count", NULL,     "darkgreen", "Average WASO Count Over 7 Days")
+p72 <- plot_null_ip("WASO_count", 7,        "darkgreen", "7 Nights Before Study WASO Count")
+p73 <- plot_null_ip("WASO_count", c(1,2,3), "darkgreen", "Average WASO Count, 3 Nights Before")
+p74 <- plot_null_ip("WASO_count", 3,        "darkgreen", "3 Nights Before Study WASO Count")
+p75 <- plot_null_ip("WASO_count", 1,        "darkgreen", "1 Night Before Study WASO Count")
+
+(p51 + p52 + p53 + p54 + p55 + p71 + p72 + p73 + p74 + p75) +
+  plot_layout(ncol = 3) +
+  plot_annotation(title = "WASO (wake after sleep onset) Count vs. Average Inflection Point")
+
+p76 <- plot_null_ip("WASO_duration", NULL,     "darkred", "Average WASO Duration (min) Over 7 Days")
+p77 <- plot_null_ip("WASO_duration", 7,        "darkred", "7 Nights Before Study WASO Duration (min)")
+p78 <- plot_null_ip("WASO_duration", c(1,2,3), "darkred", "Average WASO Duration, 3 Nights Before (min)")
+p79 <- plot_null_ip("WASO_duration", 3,        "darkred", "3 Nights Before Study WASO Duration (min)")
+p80 <- plot_null_ip("WASO_duration", 1,        "darkred", "1 Night Before Study WASO Duration (min)")
+
+(p56 + p57 + p58 + p59 + p60 + p76 + p77 + p78 + p79 + p80) +
+  plot_layout(ncol = 3) +
+  plot_annotation(title = "WASO (wake after sleep onset) Duration vs. Average Inflection Point")
+
+
+# windows <- tibble(window = c("7-night avg","night 7","nights 1–3 avg","night 3","night 1"),
+#                   days   = list(NULL, 7, c(1,2,3), 3, 1))
+# measures <- c("total_sleep_duration", "sleep_efficiency", "WASO_count")
+# 
+# r_table_null_ip <- expand_grid(measure = measures, w = seq_len(nrow(windows))) %>%
+#   mutate(window = windows$window[w],
+#          r = map2_dbl(measure, w, ~ cor(build_null_ip(.x, windows$days[[.y]])$value,
+#                                         build_null_ip(.x, windows$days[[.y]])$avg_inflection_point))) %>%
+#   select(measure, window, r)
+# 
+# r_table_null_ip
+
+
+# quant_table <- sim_sleep_cum_avg %>%
+#   group_by(sub) %>%
+#   summarise(quant_7day = mean(total_sleep_duration), .groups = "drop") %>%
+#   inner_join(sim_sleep_cum_indiv_nights %>% filter(day == 7) %>% select(sub, quant_night7 = total_sleep_duration), by = "sub") %>%
+#   inner_join(sim_sleep_cum_indiv_nights %>% filter(day %in% c(1,2,3)) %>% group_by(sub) %>% summarise(quant_nights1_3 = mean(total_sleep_duration), .groups = "drop"), by = "sub") %>%
+#   inner_join(sim_sleep_cum_indiv_nights %>% filter(day == 3) %>% select(sub, quant_night3 = total_sleep_duration), by = "sub") %>%
+#   inner_join(sim_sleep_cum_indiv_nights %>% filter(day == 1) %>% select(sub, quant_night1 = total_sleep_duration), by = "sub") %>%
+#   inner_join(sim_IP_avg, by = "sub")
+```
+
+
+```{r}
+# Sleep Quantity for RT (unsimplified) ----
+
+write.csv(assoc_03, "/Users/erinmcnair/Desktop/Fall '26 thesis /csv made from code/assoc_03.csv", row.names = FALSE)
+
+# make all assoc data into one table to make it easier to combine with sleep info 
+assoc_all <- list(assoc_03, assoc_04, assoc_06, assoc_07, assoc_08,
+                  assoc_09, assoc_10, assoc_11, assoc_12, assoc_14) %>%
+  map(~ mutate(.x, across(everything(), as.character))) %>%
+  bind_rows() %>%
+  mutate(rt    = as.numeric(rt),
+         round = as.numeric(round),
+         sub   = as.numeric(sub))
+
+# make average RT for each participant across all trials 
+avg_RT <- assoc_all %>%
+  filter(rt > 0, correct == "True") %>%
+  group_by(sub) %>%
+  summarise(avg_rt = mean(rt))
+
+# combine avg sleep quant and avg rt 
+sleep_quant_RT <- sleep_cum_avg %>%
+  group_by(sub) %>%
+  summarise(avg_sleep = mean(total_sleep_duration)) %>%
+  inner_join(avg_RT, by = "sub")
+
+# ggplot (bar) for average sleep quantity and average RT per subject
+# (RT scaled to share the axis via max(avg_rt); no 1-6 breaks, since RT isn't on a 1-6 scale)
+scale_factor_quant_RT <- max(sleep_quant_RT$avg_sleep) / max(sleep_quant_RT$avg_rt)
+
+sleep_quant_RT_bar_plot <- sleep_quant_RT %>%
+  mutate(RT_scaled = avg_rt * scale_factor_quant_RT) %>%
+  pivot_longer(c(avg_sleep, RT_scaled),
+               names_to = "measure", values_to = "value") %>%
+  mutate(measure = factor(measure,
+                          levels = c("avg_sleep", "RT_scaled"),
+                          labels = c("Sleep Quantity", "Average RT"))) %>%
+  ggplot(aes(x = factor(sub), y = value, fill = measure)) +
+  geom_col(position = "dodge") +
+  scale_y_continuous(
+    name = "Average Sleep Duration Over 7 Days (minutes)",
+    sec.axis = sec_axis(~ . / scale_factor_quant_RT,
+                        name = "Average Reaction Time (seconds)")
+  ) +
+  scale_fill_manual(values = c("Sleep Quantity" = "navy", "Average RT" = "darkgrey")) +
+  labs(x = "Participant", fill = NULL) +
+  theme_classic() +
+  theme(legend.position = "top")
+
+sleep_quant_RT_bar_plot
+
+# scatter plot with Pearson's r for average sleep duration (over the 7 days) and average RT
+r_value_avg_quant_RT <- cor(sleep_quant_RT$avg_sleep,
+               sleep_quant_RT$avg_rt,
+               method = "pearson")
+
+sleep_quant_RT_scatter_plot <- sleep_quant_RT %>%
+  ggplot(aes(x = avg_sleep, y = avg_rt)) +
+  geom_point(color = "navy", size = 3) +
+  geom_smooth(method = "lm", se = TRUE, color = "darkgrey") +
+  annotate("text",
+           x = -Inf, y = Inf, hjust = -0.1, vjust = 1.5,
+           label = paste0("r = ", round(r_value_avg_quant_RT, 2))) +
+  labs(x = "Average Sleep Duration Over 7 Days (minutes)",
+       y = "Average Reaction Time (seconds)") +
+  theme_classic()
+
+sleep_quant_RT_scatter_plot
+
+# 7 nights before study sleep quantity (total sleep duration) per subject, joined to RT
+sleep_quant7_RT <- sleep_cum_indiv_nights %>%
+  filter(day == 7) %>%
+  select(sub, night7_sleep = total_sleep_duration) %>%
+  inner_join(avg_RT, by = "sub")
+
+# scatter plot with Pearson's r for 7 nights before sleep duration vs. average RT per subject
+r_value_night7_quant_RT <- cor(sleep_quant7_RT$night7_sleep,
+               sleep_quant7_RT$avg_rt,
+               method = "pearson")
+
+sleep_quant7_RT_scatter_plot <- sleep_quant7_RT %>%
+  ggplot(aes(x = night7_sleep, y = avg_rt)) +
+  geom_point(color = "navy", size = 3) +
+  geom_smooth(method = "lm", se = TRUE, color = "darkgrey") +
+  annotate("text",
+           x = -Inf, y = Inf, hjust = -0.1, vjust = 1.5,
+           label = paste0("r = ", round(r_value_night7_quant_RT, 2))) +
+  labs(x = "7 Nights Before Study Sleep Duration (minutes)",
+       y = "Average Reaction Time (seconds)") +
+  theme_classic()
+
+sleep_quant7_RT_scatter_plot
+
+
+# average sleep quantity (total sleep duration) over the 3 nights before study per subject, joined to RT
+sleep_quant3avg_RT <- sleep_cum_indiv_nights %>%
+  filter(day %in% c(1, 2, 3)) %>%
+  group_by(sub) %>%
+  summarise(last3_sleep = mean(total_sleep_duration)) %>%
+  inner_join(avg_RT, by = "sub")
+
+# scatter plot with Pearson's r for 3-nights-before-study sleep duration vs. average RT per subject
+r_value_last3_quant_RT <- cor(sleep_quant3avg_RT$last3_sleep,
+               sleep_quant3avg_RT$avg_rt,
+               method = "pearson")
+
+sleep_quant3avg_RT_scatter_plot <- sleep_quant3avg_RT %>%
+  ggplot(aes(x = last3_sleep, y = avg_rt)) +
+  geom_point(color = "navy", size = 3) +
+  geom_smooth(method = "lm", se = TRUE, color = "darkgrey") +
+  annotate("text",
+           x = -Inf, y = Inf, hjust = -0.1, vjust = 1.5,
+           label = paste0("r = ", round(r_value_last3_quant_RT, 2))) +
+  labs(x = "Average Sleep Duration, 3 Nights Before Study (minutes)",
+       y = "Average Reaction Time (seconds)") +
+  theme_classic()
+
+sleep_quant3avg_RT_scatter_plot
+
+# 3 nights before study sleep quantity (total sleep duration) per subject, joined to RT
+sleep_quant3_RT <- sleep_cum_indiv_nights %>%
+  filter(day == 3) %>%
+  select(sub, night3_sleep = total_sleep_duration) %>%
+  inner_join(avg_RT, by = "sub")
+
+# scatter plot with Pearson's r for night-3 sleep duration vs. average RT per subject
+r_value_night3_quant_RT <- cor(sleep_quant3_RT$night3_sleep,
+               sleep_quant3_RT$avg_rt,
+               method = "pearson")
+
+sleep_quant3_RT_scatter_plot <- sleep_quant3_RT %>%
+  ggplot(aes(x = night3_sleep, y = avg_rt)) +
+  geom_point(color = "navy", size = 3) +
+  geom_smooth(method = "lm", se = TRUE, color = "darkgrey") +
+  annotate("text",
+           x = -Inf, y = Inf, hjust = -0.1, vjust = 1.5,
+           label = paste0("r = ", round(r_value_night3_quant_RT, 2))) +
+  labs(x = "3 Nights Before Study Sleep Duration (minutes)",
+       y = "Average Reaction Time (seconds)") +
+  theme_classic()
+
+sleep_quant3_RT_scatter_plot
+
+
+# 1 night before study sleep quantity (total sleep duration) per subject, joined to RT
+sleep_quant1_RT <- sleep_cum_indiv_nights %>%
+  filter(day == 1) %>%
+  select(sub, night1_sleep = total_sleep_duration) %>%
+  inner_join(avg_RT, by = "sub")
+
+# scatter plot with Pearson's r for 1-night-before sleep duration vs. average RT per subject
+r_value_night1_quant_RT <- cor(sleep_quant1_RT$night1_sleep,
+               sleep_quant1_RT$avg_rt,
+               method = "pearson")
+
+sleep_quant1_RT_scatter_plot <- sleep_quant1_RT %>%
+  ggplot(aes(x = night1_sleep, y = avg_rt)) +
+  geom_point(color = "navy", size = 3) +
+  geom_smooth(method = "lm", se = TRUE, color = "darkgrey") +
+  annotate("text",
+           x = -Inf, y = Inf, hjust = -0.1, vjust = 1.5,
+           label = paste0("r = ", round(r_value_night1_quant_RT, 2))) +
+  labs(x = "1 Night Before Study Sleep Duration (minutes)",
+       y = "Average Reaction Time (seconds)") +
+  theme_classic()
+
+sleep_quant1_RT_scatter_plot
+```
+
+```{r}
+# Sleep efficiency for RT (unsimplified) ----
+
+sleep_qual_RT <- sleep_cum_avg %>%
+  group_by(sub) %>%
+  summarise(avg_efficiency = mean(sleep_efficiency)) %>%
+  inner_join(avg_RT, by = "sub")
+
+# ggplot (bar) for average sleep quality (efficiency) and average RT per subject
+# (RT scaled to share the axis via max(avg_rt); no 1-6 breaks, since RT isn't on a 1-6 scale)
+scale_factor_eff_RT <- max(sleep_qual_RT$avg_efficiency) / max(sleep_qual_RT$avg_rt)
+
+sleep_qual_RT_bar_plot <- sleep_qual_RT %>%
+  mutate(RT_scaled = avg_rt * scale_factor_eff_RT) %>%
+  pivot_longer(c(avg_efficiency, RT_scaled),
+               names_to = "measure", values_to = "value") %>%
+  mutate(measure = factor(measure,
+                          levels = c("avg_efficiency", "RT_scaled"),
+                          labels = c("Sleep Quality", "Average RT"))) %>%
+  ggplot(aes(x = factor(sub), y = value, fill = measure)) +
+  geom_col(position = "dodge") +
+  scale_y_continuous(
+    name = "Average Sleep Efficiency (%) Over 7 Days",
+    sec.axis = sec_axis(~ . / scale_factor_eff_RT,
+                        name = "Average Reaction Time (seconds)")
+  ) +
+  scale_fill_manual(values = c("Sleep Quality" = "orange", "Average RT" = "darkgrey")) +
+  labs(x = "Participant", fill = NULL) +
+  theme_classic() +
+  theme(legend.position = "top")
+
+sleep_qual_RT_bar_plot
+
+# scatter plot with Pearson's r for average sleep quality (over the 7 days) and average RT
+r_value_avg_qual_RT <- cor(sleep_qual_RT$avg_efficiency,
+               sleep_qual_RT$avg_rt,
+               method = "pearson")
+
+sleep_qual_RT_scatter_plot <- sleep_qual_RT %>%
+  ggplot(aes(x = avg_efficiency, y = avg_rt)) +
+  geom_point(color = "orange", size = 3) +
+  geom_smooth(method = "lm", se = TRUE, color = "darkgrey") +
+  annotate("text",
+           x = -Inf, y = Inf, hjust = -0.1, vjust = 1.5,
+           label = paste0("r = ", round(r_value_avg_qual_RT, 2))) +
+  labs(x = "Average Sleep Efficiency (%) Over 7 Days",
+       y = "Average Reaction Time (seconds)") +
+  theme_classic()
+
+sleep_qual_RT_scatter_plot
+
+# 7 nights before study sleep quality (sleep efficiency %) per subject, joined to RT
+sleep_qual7_RT <- sleep_cum_indiv_nights %>%
+  filter(day == 7) %>%
+  select(sub, night7_efficiency = sleep_efficiency) %>%
+  inner_join(avg_RT, by = "sub")
+
+# scatter plot with Pearson's r for 7 nights before sleep efficiency vs. average RT per subject
+r_value_night7_qual_RT <- cor(sleep_qual7_RT$night7_efficiency,
+               sleep_qual7_RT$avg_rt,
+               method = "pearson")
+
+sleep_qual7_RT_scatter_plot <- sleep_qual7_RT %>%
+  ggplot(aes(x = night7_efficiency, y = avg_rt)) +
+  geom_point(color = "orange", size = 3) +
+  geom_smooth(method = "lm", se = TRUE, color = "darkgrey") +
+  annotate("text",
+           x = -Inf, y = Inf, hjust = -0.1, vjust = 1.5,
+           label = paste0("r = ", round(r_value_night7_qual_RT, 2))) +
+  labs(x = "7 Nights Before Study Sleep Efficiency (%)",
+       y = "Average Reaction Time (seconds)") +
+  theme_classic()
+
+sleep_qual7_RT_scatter_plot
+
+
+# average sleep quality (sleep efficiency %) over the 3 nights before study per subject, joined to RT
+sleep_qual3avg_RT <- sleep_cum_indiv_nights %>%
+  filter(day %in% c(1, 2, 3)) %>%
+  group_by(sub) %>%
+  summarise(last3_efficiency = mean(sleep_efficiency)) %>%
+  inner_join(avg_RT, by = "sub")
+
+# scatter plot with Pearson's r for 3-nights-before-study sleep efficiency vs. average RT per subject
+r_value_last3_qual_RT <- cor(sleep_qual3avg_RT$last3_efficiency,
+               sleep_qual3avg_RT$avg_rt,
+               method = "pearson")
+
+sleep_qual3avg_RT_scatter_plot <- sleep_qual3avg_RT %>%
+  ggplot(aes(x = last3_efficiency, y = avg_rt)) +
+  geom_point(color = "orange", size = 3) +
+  geom_smooth(method = "lm", se = TRUE, color = "darkgrey") +
+  annotate("text",
+           x = -Inf, y = Inf, hjust = -0.1, vjust = 1.5,
+           label = paste0("r = ", round(r_value_last3_qual_RT, 2))) +
+  labs(x = "Average Sleep Efficiency (%), 3 Nights Before Study",
+       y = "Average Reaction Time (seconds)") +
+  theme_classic()
+
+sleep_qual3avg_RT_scatter_plot
+
+# 3 nights before study sleep quality (sleep efficiency %) per subject, joined to RT
+sleep_qual3_RT <- sleep_cum_indiv_nights %>%
+  filter(day == 3) %>%
+  select(sub, night3_efficiency = sleep_efficiency) %>%
+  inner_join(avg_RT, by = "sub")
+
+# scatter plot with Pearson's r for night-3 sleep efficiency vs. average RT per subject
+r_value_night3_qual_RT <- cor(sleep_qual3_RT$night3_efficiency,
+               sleep_qual3_RT$avg_rt,
+               method = "pearson")
+
+sleep_qual3_RT_scatter_plot <- sleep_qual3_RT %>%
+  ggplot(aes(x = night3_efficiency, y = avg_rt)) +
+  geom_point(color = "orange", size = 3) +
+  geom_smooth(method = "lm", se = TRUE, color = "darkgrey") +
+  annotate("text",
+           x = -Inf, y = Inf, hjust = -0.1, vjust = 1.5,
+           label = paste0("r = ", round(r_value_night3_qual_RT, 2))) +
+  labs(x = "3 Nights Before Study Sleep Efficiency (%)",
+       y = "Average Reaction Time (seconds)") +
+  theme_classic()
+
+sleep_qual3_RT_scatter_plot
+
+
+# 1 night before study sleep quality (sleep efficiency %) per subject, joined to RT
+sleep_qual1_RT <- sleep_cum_indiv_nights %>%
+  filter(day == 1) %>%
+  select(sub, night1_efficiency = sleep_efficiency) %>%
+  inner_join(avg_RT, by = "sub")
+
+# scatter plot with Pearson's r for 1-night-before sleep efficiency vs. average RT per subject
+r_value_night1_qual_RT <- cor(sleep_qual1_RT$night1_efficiency,
+               sleep_qual1_RT$avg_rt,
+               method = "pearson")
+
+sleep_qual1_RT_scatter_plot <- sleep_qual1_RT %>%
+  ggplot(aes(x = night1_efficiency, y = avg_rt)) +
+  geom_point(color = "orange", size = 3) +
+  geom_smooth(method = "lm", se = TRUE, color = "darkgrey") +
+  annotate("text",
+           x = -Inf, y = Inf, hjust = -0.1, vjust = 1.5,
+           label = paste0("r = ", round(r_value_night1_qual_RT, 2))) +
+  labs(x = "1 Night Before Study Sleep Efficiency (%)",
+       y = "Average Reaction Time (seconds)") +
+  theme_classic()
+
+sleep_qual1_RT_scatter_plot
+```
+
+```{r}
+# WASO for RT (unsimplified) ----
+waso_count_RT <- sleep_cum_avg %>%
+  group_by(sub) %>%
+  summarise(avg_waso_count = mean(WASO_count)) %>%
+  inner_join(avg_RT, by = "sub")
+
+# ggplot (bar) for average WASO count and average RT per subject
+# (RT is scaled to share the axis, like your other RT bar plots — not /6, since RT isn't 1-6)
+scale_factor_waso_RT <- max(waso_count_RT$avg_waso_count) / max(waso_count_RT$avg_rt)
+
+waso_count_RT_bar_plot <- waso_count_RT %>%
+  mutate(RT_scaled = avg_rt * scale_factor_waso_RT) %>%
+  pivot_longer(c(avg_waso_count, RT_scaled),
+               names_to = "measure", values_to = "value") %>%
+  mutate(measure = factor(measure,
+                          levels = c("avg_waso_count", "RT_scaled"),
+                          labels = c("WASO count", "Average RT"))) %>%
+  ggplot(aes(x = factor(sub), y = value, fill = measure)) +
+  geom_col(position = "dodge") +
+  scale_y_continuous(
+    name = "Average WASO (awakenings after sleep onset) Count Over 7 Days",
+    sec.axis = sec_axis(~ . / scale_factor_waso_RT,
+                        name = "Average Reaction Time (seconds)")
+  ) +
+  scale_fill_manual(values = c("WASO count" = "darkgreen", "Average RT" = "darkgrey")) +
+  labs(x = "Participant", fill = NULL) +
+  theme_classic() +
+  theme(legend.position = "top")
+
+waso_count_RT_bar_plot
+
+# scatter plot with Pearson's r for average WASO (over the 7 days) and average RT
+r_value_avg_WASO_RT <- cor(waso_count_RT$avg_waso_count,
+               waso_count_RT$avg_rt,
+               method = "pearson")
+
+waso_count_RT_scatter_plot <- waso_count_RT %>%
+  ggplot(aes(x = avg_waso_count, y = avg_rt)) +
+  geom_point(color = "darkgreen", size = 3) +
+  geom_smooth(method = "lm", se = TRUE, color = "darkgrey") +
+  annotate("text",
+           x = -Inf, y = Inf, hjust = -0.1, vjust = 1.5,
+           label = paste0("r = ", round(r_value_avg_WASO_RT, 2))) +
+  labs(x = "Average WASO (awakenings after sleep onset) Count Over 7 Days",
+       y = "Average Reaction Time (seconds)") +
+  theme_classic()
+
+waso_count_RT_scatter_plot
+
+# 7 nights before study WASO count per subject, joined to RT
+waso_count7_RT <- sleep_cum_indiv_nights %>%
+  filter(day == 7) %>%
+  select(sub, night7_waso = WASO_count) %>%
+  inner_join(avg_RT, by = "sub")
+
+# scatter plot with Pearson's r for 7 nights before WASO count vs. average RT per subject
+r_value_night7_waso_RT <- cor(waso_count7_RT$night7_waso,
+               waso_count7_RT$avg_rt,
+               method = "pearson")
+
+waso_count7_RT_scatter_plot <- waso_count7_RT %>%
+  ggplot(aes(x = night7_waso, y = avg_rt)) +
+  geom_point(color = "darkgreen", size = 3) +
+  geom_smooth(method = "lm", se = TRUE, color = "darkgrey") +
+  annotate("text",
+           x = -Inf, y = Inf, hjust = -0.1, vjust = 1.5,
+           label = paste0("r = ", round(r_value_night7_waso_RT, 2))) +
+  labs(x = "7 Nights Before Study WASO Count",
+       y = "Average Reaction Time (seconds)") +
+  theme_classic()
+
+waso_count7_RT_scatter_plot
+
+
+# average WASO count over the 3 nights before study per subject, joined to RT
+waso_count3avg_RT <- sleep_cum_indiv_nights %>%
+  filter(day %in% c(1, 2, 3)) %>%
+  group_by(sub) %>%
+  summarise(last3_waso = mean(WASO_count)) %>%
+  inner_join(avg_RT, by = "sub")
+
+# scatter plot with Pearson's r for 3-nights-before-study WASO count vs. average RT per subject
+r_value_last3_waso_RT <- cor(waso_count3avg_RT$last3_waso,
+               waso_count3avg_RT$avg_rt,
+               method = "pearson")
+
+waso_count3avg_RT_scatter_plot <- waso_count3avg_RT %>%
+  ggplot(aes(x = last3_waso, y = avg_rt)) +
+  geom_point(color = "darkgreen", size = 3) +
+  geom_smooth(method = "lm", se = TRUE, color = "darkgrey") +
+  annotate("text",
+           x = -Inf, y = Inf, hjust = -0.1, vjust = 1.5,
+           label = paste0("r = ", round(r_value_last3_waso_RT, 2))) +
+  labs(x = "Average WASO Count, 3 Nights Before Study",
+       y = "Average Reaction Time (seconds)") +
+  theme_classic()
+
+waso_count3avg_RT_scatter_plot
+
+
+# 3 nights before study WASO count per subject, joined to RT
+waso_count3_RT <- sleep_cum_indiv_nights %>%
+  filter(day == 3) %>%
+  select(sub, night3_waso = WASO_count) %>%
+  inner_join(avg_RT, by = "sub")
+
+# scatter plot with Pearson's r for night-3 WASO count vs. average RT per subject
+r_value_night3_waso_RT <- cor(waso_count3_RT$night3_waso,
+               waso_count3_RT$avg_rt,
+               method = "pearson")
+
+waso_count3_RT_scatter_plot <- waso_count3_RT %>%
+  ggplot(aes(x = night3_waso, y = avg_rt)) +
+  geom_point(color = "darkgreen", size = 3) +
+  geom_smooth(method = "lm", se = TRUE, color = "darkgrey") +
+  annotate("text",
+           x = -Inf, y = Inf, hjust = -0.1, vjust = 1.5,
+           label = paste0("r = ", round(r_value_night3_waso_RT, 2))) +
+  labs(x = "3 Nights Before Study WASO Count",
+       y = "Average Reaction Time (seconds)") +
+  theme_classic()
+
+waso_count3_RT_scatter_plot
+
+
+# 1 night before study WASO count per subject, joined to RT
+waso_count1_RT <- sleep_cum_indiv_nights %>%
+  filter(day == 1) %>%
+  select(sub, night1_waso = WASO_count) %>%
+  inner_join(avg_RT, by = "sub")
+
+# scatter plot with Pearson's r for 1-night-before WASO count vs. average RT per subject
+r_value_night1_waso_RT <- cor(waso_count1_RT$night1_waso,
+               waso_count1_RT$avg_rt,
+               method = "pearson")
+
+waso_count1_RT_scatter_plot <- waso_count1_RT %>%
+  ggplot(aes(x = night1_waso, y = avg_rt)) +
+  geom_point(color = "darkgreen", size = 3) +
+  geom_smooth(method = "lm", se = TRUE, color = "darkgrey") +
+  annotate("text",
+           x = -Inf, y = Inf, hjust = -0.1, vjust = 1.5,
+           label = paste0("r = ", round(r_value_night1_waso_RT, 2))) +
+  labs(x = "1 Night Before Study WASO Count",
+       y = "Average Reaction Time (seconds)") +
+  theme_classic()
+
+waso_count1_RT_scatter_plot
+
+waso_dur_RT <- sleep_cum_avg %>%
+  group_by(sub) %>%
+  summarise(avg_waso_dur = mean(WASO_duration)) %>%
+  inner_join(avg_RT, by = "sub")
+
+# ggplot (bar) for average WASO duration and average RT per subject
+# (RT scaled to share the axis via max(avg_rt))
+scale_factor_waso_dur_RT <- max(waso_dur_RT$avg_waso_dur) / max(waso_dur_RT$avg_rt)
+
+waso_dur_RT_bar_plot <- waso_dur_RT %>%
+  mutate(RT_scaled = avg_rt * scale_factor_waso_dur_RT) %>%
+  pivot_longer(c(avg_waso_dur, RT_scaled),
+               names_to = "measure", values_to = "value") %>%
+  mutate(measure = factor(measure,
+                          levels = c("avg_waso_dur", "RT_scaled"),
+                          labels = c("WASO duration", "Average RT"))) %>%
+  ggplot(aes(x = factor(sub), y = value, fill = measure)) +
+  geom_col(position = "dodge") +
+  scale_y_continuous(
+    name = "Average WASO (wake after sleep onset) Duration (minutes) Over 7 Days",
+    sec.axis = sec_axis(~ . / scale_factor_waso_dur_RT,
+                        name = "Average Reaction Time (seconds)")
+  ) +
+  scale_fill_manual(values = c("WASO duration" = "darkred", "Average RT" = "darkgrey")) +
+  labs(x = "Participant", fill = NULL) +
+  theme_classic() +
+  theme(legend.position = "top")
+
+waso_dur_RT_bar_plot
+
+# scatter plot with Pearson's r for average WASO duration (over the 7 days) and average RT
+r_value_avg_WASO_dur_RT <- cor(waso_dur_RT$avg_waso_dur,
+               waso_dur_RT$avg_rt,
+               method = "pearson")
+
+waso_dur_RT_scatter_plot <- waso_dur_RT %>%
+  ggplot(aes(x = avg_waso_dur, y = avg_rt)) +
+  geom_point(color = "darkred", size = 3) +
+  geom_smooth(method = "lm", se = TRUE, color = "darkgrey") +
+  annotate("text",
+           x = -Inf, y = Inf, hjust = -0.1, vjust = 1.5,
+           label = paste0("r = ", round(r_value_avg_WASO_dur_RT, 2))) +
+  labs(x = "Average WASO (wake after sleep onset) Duration (minutes) Over 7 Days",
+       y = "Average Reaction Time (seconds)") +
+  theme_classic()
+
+waso_dur_RT_scatter_plot
+
+# 7 nights before study WASO duration per subject, joined to RT
+waso_dur7_RT <- sleep_cum_indiv_nights %>%
+  filter(day == 7) %>%
+  select(sub, night7_waso_dur = WASO_duration) %>%
+  inner_join(avg_RT, by = "sub")
+
+# scatter plot with Pearson's r for 7 nights before WASO duration vs. average RT per subject
+r_value_night7_waso_dur_RT <- cor(waso_dur7_RT$night7_waso_dur,
+               waso_dur7_RT$avg_rt,
+               method = "pearson")
+
+waso_dur7_RT_scatter_plot <- waso_dur7_RT %>%
+  ggplot(aes(x = night7_waso_dur, y = avg_rt)) +
+  geom_point(color = "darkred", size = 3) +
+  geom_smooth(method = "lm", se = TRUE, color = "darkgrey") +
+  annotate("text",
+           x = -Inf, y = Inf, hjust = -0.1, vjust = 1.5,
+           label = paste0("r = ", round(r_value_night7_waso_dur_RT, 2))) +
+  labs(x = "7 Nights Before Study WASO Duration (minutes)",
+       y = "Average Reaction Time (seconds)") +
+  theme_classic()
+
+waso_dur7_RT_scatter_plot
+
+
+# average WASO duration over the 3 nights before study per subject, joined to RT
+waso_dur3avg_RT <- sleep_cum_indiv_nights %>%
+  filter(day %in% c(1, 2, 3)) %>%
+  group_by(sub) %>%
+  summarise(last3_waso_dur = mean(WASO_duration)) %>%
+  inner_join(avg_RT, by = "sub")
+
+# scatter plot with Pearson's r for 3-nights-before-study WASO duration vs. average RT per subject
+r_value_last3_waso_dur_RT <- cor(waso_dur3avg_RT$last3_waso_dur,
+               waso_dur3avg_RT$avg_rt,
+               method = "pearson")
+
+waso_dur3avg_RT_scatter_plot <- waso_dur3avg_RT %>%
+  ggplot(aes(x = last3_waso_dur, y = avg_rt)) +
+  geom_point(color = "darkred", size = 3) +
+  geom_smooth(method = "lm", se = TRUE, color = "darkgrey") +
+  annotate("text",
+           x = -Inf, y = Inf, hjust = -0.1, vjust = 1.5,
+           label = paste0("r = ", round(r_value_last3_waso_dur_RT, 2))) +
+  labs(x = "Average WASO Duration (minutes), 3 Nights Before Study",
+       y = "Average Reaction Time (seconds)") +
+  theme_classic()
+
+waso_dur3avg_RT_scatter_plot
+
+
+# 3 nights before study WASO duration per subject, joined to RT
+waso_dur3_RT <- sleep_cum_indiv_nights %>%
+  filter(day == 3) %>%
+  select(sub, night3_waso_dur = WASO_duration) %>%
+  inner_join(avg_RT, by = "sub")
+
+# scatter plot with Pearson's r for night-3 WASO duration vs. average RT per subject
+r_value_night3_waso_dur_RT <- cor(waso_dur3_RT$night3_waso_dur,
+               waso_dur3_RT$avg_rt,
+               method = "pearson")
+
+waso_dur3_RT_scatter_plot <- waso_dur3_RT %>%
+  ggplot(aes(x = night3_waso_dur, y = avg_rt)) +
+  geom_point(color = "darkred", size = 3) +
+  geom_smooth(method = "lm", se = TRUE, color = "darkgrey") +
+  annotate("text",
+           x = -Inf, y = Inf, hjust = -0.1, vjust = 1.5,
+           label = paste0("r = ", round(r_value_night3_waso_dur_RT, 2))) +
+  labs(x = "3 Nights Before Study WASO Duration (minutes)",
+       y = "Average Reaction Time (seconds)") +
+  theme_classic()
+
+waso_dur3_RT_scatter_plot
+
+
+# 1 night before study WASO duration per subject, joined to RT
+waso_dur1_RT <- sleep_cum_indiv_nights %>%
+  filter(day == 1) %>%
+  select(sub, night1_waso_dur = WASO_duration) %>%
+  inner_join(avg_RT, by = "sub")
+
+# scatter plot with Pearson's r for 1-night-before WASO duration vs. average RT per subject
+r_value_night1_waso_dur_RT <- cor(waso_dur1_RT$night1_waso_dur,
+               waso_dur1_RT$avg_rt,
+               method = "pearson")
+
+waso_dur1_RT_scatter_plot <- waso_dur1_RT %>%
+  ggplot(aes(x = night1_waso_dur, y = avg_rt)) +
+  geom_point(color = "darkred", size = 3) +
+  geom_smooth(method = "lm", se = TRUE, color = "darkgrey") +
+  annotate("text",
+           x = -Inf, y = Inf, hjust = -0.1, vjust = 1.5,
+           label = paste0("r = ", round(r_value_night1_waso_dur_RT, 2))) +
+  labs(x = "1 Night Before Study WASO Duration (minutes)",
+       y = "Average Reaction Time (seconds)") +
+  theme_classic()
+
+waso_dur1_RT_scatter_plot
+```
+
+```{r}
+# Simplified RT code with quant, qual, and waso in one place ----
+#same code I used above for IP
+
+# make all assoc data into one table to make it easier to combine with sleep info 
+assoc_all <- list(assoc_03, assoc_04, assoc_06, assoc_07, assoc_08,
+                  assoc_09, assoc_10, assoc_11, assoc_12, assoc_14) %>%
+  map(~ mutate(.x, across(everything(), as.character))) %>%
+  bind_rows() %>%
+  mutate(rt    = as.numeric(rt),
+         round = as.numeric(round),
+         sub   = as.numeric(sub))
+
+# make average RT for each participant across all trials 
+avg_RT <- assoc_all %>%
+  filter(rt > 0, correct == "True") %>%
+  group_by(sub) %>%
+  summarise(avg_rt = mean(rt))
+
+# Build one row per subject for a given measure + set of nights, joined to RT.
+#   col  = column name as a string (e.g. "total_sleep_duration")
+#   days = NULL uses the 7-day-average frame; otherwise filters indiv nights to those days
+build_rt <- function(col, days = NULL) {
+  src <- if (is.null(days)) sleep_cum_avg else filter(sleep_cum_indiv_nights, day %in% days)
+  src %>%
+    group_by(sub) %>%
+    summarise(value = mean(.data[[col]]), .groups = "drop") %>%
+    inner_join(avg_RT, by = "sub")
+}
+
+
+# Scatter plot + Pearson r for any measure / window
+plot_rt <- function(col, days = NULL, color, xlab) {
+  d <- build_rt(col, days)
+  r <- cor(d$value, d$avg_rt)
+  ggplot(d, aes(value, avg_rt)) +
+    geom_point(color = color, size = 3) +
+    geom_smooth(method = "lm", se = TRUE, color = "darkgrey") +
+    annotate("text", x = -Inf, y = Inf, hjust = -0.1, vjust = 1.5,
+             label = paste0("r = ", round(r, 2))) +
+    labs(x = xlab, y = "Average Reaction Time (seconds)") +
+    theme_classic()
+}
+
+# Sleep Quantity (navy)
+
+p21 <- plot_rt("total_sleep_duration", NULL,      "navy", "Average Sleep Duration Over 7 Days (min)")
+p22 <- plot_rt("total_sleep_duration", 7,         "navy", "7 Nights Before Study Sleep Duration (min)")
+p23 <- plot_rt("total_sleep_duration", c(1,2,3),  "navy", "Average Sleep Duration, 3 Nights Before (min)")
+p24 <- plot_rt("total_sleep_duration", 3,         "navy", "3 Nights Before Study Sleep Duration (min)")
+p25 <- plot_rt("total_sleep_duration", 1,         "navy", "1 Night Before Study Sleep Duration (min)")
+
+(p21 + p22 + p23 + p24 + p25) +
+  plot_layout(ncol = 3) +
+  plot_annotation(title = "Sleep Duration vs. Average Reaction Time")
+
+# Sleep Quality (orange)
+
+p26 <- plot_rt("sleep_efficiency", NULL,     "orange", "Average Sleep Efficiency Over 7 Days (%)")
+p27 <- plot_rt("sleep_efficiency", 7,        "orange", "7 Nights Before Study Sleep Efficiency (%)")
+p28 <- plot_rt("sleep_efficiency", c(1,2,3), "orange", "Average Sleep Efficiency, 3 Nights Before (%)")
+p29 <- plot_rt("sleep_efficiency", 3,        "orange", "3 Nights Before Study Sleep Efficiency (%)")
+p30 <- plot_rt("sleep_efficiency", 1,        "orange", "1 Night Before Study Sleep Efficiency (%)")
+
+(p26 + p27 + p28 + p29 + p30) +
+  plot_layout(ncol = 3) +
+  plot_annotation(title = "Sleep Efficiency (%) vs. Average Reaction Time")
+# WASO count (darkgreen)
+
+p31 <- plot_rt("WASO_count", NULL,     "darkgreen", "Average WASO Count Over 7 Days")
+p32 <- plot_rt("WASO_count", 7,        "darkgreen", "7 Nights Before Study WASO Count")
+p33 <- plot_rt("WASO_count", c(1,2,3), "darkgreen", "Average WASO Count, 3 Nights Before")
+p34 <- plot_rt("WASO_count", 3,        "darkgreen", "3 Nights Before Study WASO Count")
+p35 <- plot_rt("WASO_count", 1,        "darkgreen", "1 Night Before Study WASO Count")
+
+(p31 + p32 + p33 + p34 + p35) +
+  plot_layout(ncol = 3) +
+  plot_annotation(title = "WASO (wake after sleep onset) Count vs. Average Reaction Time")
+
+
+#WASO duration (darkred)
+
+p36 <- plot_rt("WASO_duration", NULL,     "darkred", "Average WASO Duration (min) Over 7 Days")
+p37 <- plot_rt("WASO_duration", 7,        "darkred", "7 Nights Before Study WASO Duration (min)")
+p38 <- plot_rt("WASO_duration", c(1,2,3), "darkred", "Average WASO Duration, 3 Nights Before (min)")
+p39 <- plot_rt("WASO_duration", 3,        "darkred", "3 Nights Before Study WASO Duration (min)")
+p40 <- plot_rt("WASO_duration", 1,        "darkred", "1 Night Before Study WASO Duration (min)")
+
+(p36 + p37 + p38 + p39 + p40) +
+  plot_layout(ncol = 3) +
+  plot_annotation(title = "WASO (wake after sleep onset) Duration vs. Average Reaction Time")
+
+# all r values in one table
+
+# windows <- tibble(window = c("7-night avg","night 7","nights 1–3 avg","night 3","night 1"),
+#                   days   = list(NULL, 7, c(1,2,3), 3, 1))
+# measures <- c("total_sleep_duration", "sleep_efficiency", "WASO_count")
+# 
+# r_table_RT <- expand_grid(measure = measures, w = seq_len(nrow(windows))) %>%
+#   mutate(window = windows$window[w],
+#          r = map2_dbl(measure, w, ~ {
+#            d <- build_rt(.x, windows$days[[.y]])
+#            cor(d$value, d$avg_rt)
+#          })) %>%
+#   select(measure, window, r)
+# 
+# r_table_RT
+```
+
+```{r}
+# Simulated Data for RT ----
+
+# first data that DOES support my hypothesis 
+write.csv(assoc_all, "/Users/erinmcnair/Desktop/Fall '26 thesis /csv made from code/assoc_all.csv", row.names = FALSE)
+
+write.csv(avg_RT, "/Users/erinmcnair/Desktop/Fall '26 thesis /csv made from code/avg_RT.csv", row.names = FALSE)
+
+# load the simulated RT file (same folder as your other sim files)
+sim_RT_avg <- read_csv("/Users/erinmcnair/Desktop/Fall '26 thesis /simulated data/sim_RT_avg.csv")
+
+# helper functions (RT versions) — reuse the simulated sleep data, join to RT
+build_rt_sim <- function(col, days = NULL) {
+  src <- if (is.null(days)) sim_sleep_cum_avg else filter(sim_sleep_cum_indiv_nights, day %in% days)
+  src %>%
+    group_by(sub) %>%
+    summarise(value = mean(.data[[col]]), .groups = "drop") %>%
+    inner_join(sim_RT_avg, by = "sub")
+}
+
+plot_rt_sim <- function(col, days = NULL, color, xlab) {
+  d <- build_rt_sim(col, days)
+  r <- cor(d$value, d$avg_rt)
+  ggplot(d, aes(value, avg_rt)) +
+    geom_point(color = color, size = 3) +
+    geom_smooth(method = "lm", se = TRUE, color = "darkgrey") +
+    annotate("text", x = -Inf, y = Inf, hjust = -0.1, vjust = 1.5,
+             label = paste0("r = ", round(r, 2))) +
+    labs(x = xlab, y = "Average Reaction Time (s)",
+         subtitle = "Simulated data") +
+    theme_classic()
+}
+
+# Simulated Sleep Quantity vs RT (navy)
+p81 <- plot_rt_sim("total_sleep_duration", NULL,      "navy", "Average Sleep Duration Over 7 Days (min)")
+p82 <- plot_rt_sim("total_sleep_duration", 7,         "navy", "7 Nights Before Study Sleep Duration (min)")
+p83 <- plot_rt_sim("total_sleep_duration", c(1,2,3),  "navy", "Average Sleep Duration, 3 Nights Before (min)")
+p84 <- plot_rt_sim("total_sleep_duration", 3,         "navy", "3 Nights Before Study Sleep Duration (min)")
+p85 <- plot_rt_sim("total_sleep_duration", 1,         "navy", "1 Night Before Study Sleep Duration (min)")
+
+# Simulated Sleep Quality vs RT (orange)
+p86 <- plot_rt_sim("sleep_efficiency", NULL,     "orange", "Average Sleep Efficiency Over 7 Days (%)")
+p87 <- plot_rt_sim("sleep_efficiency", 7,        "orange", "7 Nights Before Study Sleep Efficiency (%)")
+p88 <- plot_rt_sim("sleep_efficiency", c(1,2,3), "orange", "Average Sleep Efficiency, 3 Nights Before (%)")
+p89 <- plot_rt_sim("sleep_efficiency", 3,        "orange", "3 Nights Before Study Sleep Efficiency (%)")
+p90 <- plot_rt_sim("sleep_efficiency", 1,        "orange", "1 Night Before Study Sleep Efficiency (%)")
+
+# Simulated WASO vs RT (darkgreen)
+p91 <- plot_rt_sim("WASO_count", NULL,     "darkgreen", "Average WASO Count Over 7 Days")
+p92 <- plot_rt_sim("WASO_count", 7,        "darkgreen", "7 Nights Before Study WASO Count")
+p93 <- plot_rt_sim("WASO_count", c(1,2,3), "darkgreen", "Average WASO Count, 3 Nights Before")
+p94 <- plot_rt_sim("WASO_count", 3,        "darkgreen", "3 Nights Before Study WASO Count")
+p95 <- plot_rt_sim("WASO_count", 1,        "darkgreen", "1 Night Before Study WASO Count")
+
+p96 <- plot_rt_sim("WASO_duration", NULL,     "darkred", "Average WASO Duration (min) Over 7 Days")
+p97 <- plot_rt_sim("WASO_duration", 7,        "darkred", "7 Nights Before Study WASO Duration (min)")
+p98 <- plot_rt_sim("WASO_duration", c(1,2,3), "darkred", "Average WASO Duration, 3 Nights Before (min)")
+p99 <- plot_rt_sim("WASO_duration", 3,        "darkred", "3 Nights Before Study WASO Duration (min)")
+p100 <- plot_rt_sim("WASO_duration", 1,        "darkred", "1 Night Before Study WASO Duration (min)")
+
+# # all simulated RT correlations in one table
+# windows <- tibble(window = c("7-night avg","night 7","nights 1–3 avg","night 3","night 1"),
+#                   days   = list(NULL, 7, c(1,2,3), 3, 1))
+# measures <- c("total_sleep_duration", "sleep_efficiency", "WASO_count")
+# 
+# r_table_rt_sim <- expand_grid(measure = measures, w = seq_len(nrow(windows))) %>%
+#   mutate(window = windows$window[w],
+#          r = map2_dbl(measure, w, ~ {
+#            d <- build_rt_sim(.x, windows$days[[.y]])
+#            cor(d$value, d$avg_rt)
+#          })) %>%
+#   select(measure, window, r)
+# 
+# r_table_rt_sim
+
+# now data that does not support my hypothesis/supports the null hypothesis
+
+
+# now is data that does not support my hypothesis/supports the null hypothesis 
+null_sleep_cum_avg <- read_csv("/Users/erinmcnair/Desktop/Fall '26 thesis /simulated data/null_sleep_cum_avg.csv")
+null_sleep_cum_indiv_nights <- read_csv("/Users/erinmcnair/Desktop/Fall '26 thesis /simulated data/null_sleep_cum_indiv_nights.csv")
+
+build_null_rt <- function(col, days = NULL) {
+  src <- if (is.null(days)) null_sleep_cum_avg else filter(null_sleep_cum_indiv_nights, day %in% days)
+  src %>%
+    group_by(sub) %>%
+    summarise(value = mean(.data[[col]]), .groups = "drop") %>%
+    inner_join(sim_RT_avg, by = "sub")
+}
+
+plot_null_rt <- function(col, days = NULL, color, xlab) {
+  d <- build_null_rt(col, days)
+  r <- cor(d$value, d$avg_rt)
+  ggplot(d, aes(value, avg_rt)) +
+    geom_point(color = color, size = 3) +
+    geom_smooth(method = "lm", se = TRUE, color = "darkgrey") +
+    annotate("text", x = -Inf, y = Inf, hjust = -0.1, vjust = 1.5,
+             label = paste0("r = ", round(r, 2))) +
+    labs(x = xlab, y = "Average Reaction Time (s)",
+         subtitle = "Simulated data (null)") +
+    theme_classic()
+}
+
+p101 <- plot_null_rt("total_sleep_duration", NULL,      "navy", "Average Sleep Duration Over 7 Days (min)")
+p102 <- plot_null_rt("total_sleep_duration", 7,         "navy", "7 Nights Before Study Sleep Duration (min)")
+p103 <- plot_null_rt("total_sleep_duration", c(1,2,3),  "navy", "Average Sleep Duration, 3 Nights Before (min)")
+p104 <- plot_null_rt("total_sleep_duration", 3,         "navy", "3 Nights Before Study Sleep Duration (min)")
+p105 <- plot_null_rt("total_sleep_duration", 1,         "navy", "1 Night Before Study Sleep Duration (min)")
+
+(p81 + p82 + p83 + p84 + p85 + p101 + p102 + p103 + p104 + p105) +
+  plot_layout(ncol = 3) +
+  plot_annotation(title = "Sleep Duration vs. Average Reaction Time")
+
+p106 <- plot_null_rt("sleep_efficiency", NULL,     "orange", "Average Sleep Efficiency Over 7 Days (%)")
+p107 <- plot_null_rt("sleep_efficiency", 7,        "orange", "7 Nights Before Study Sleep Efficiency (%)")
+p108 <- plot_null_rt("sleep_efficiency", c(1,2,3), "orange", "Average Sleep Efficiency, 3 Nights Before (%)")
+p109 <- plot_null_rt("sleep_efficiency", 3,        "orange", "3 Nights Before Study Sleep Efficiency (%)")
+p110 <- plot_null_rt("sleep_efficiency", 1,        "orange", "1 Night Before Study Sleep Efficiency (%)")
+
+(p86 + p87 + p88 + p89 + p90 + p106 + p107 + p108 + p109 + p110) +
+  plot_layout(ncol = 3) +
+  plot_annotation(title = "Sleep Efficiency (%) vs. Average Reaction Time")
+
+p111 <- plot_null_rt("WASO_count", NULL,     "darkgreen", "Average WASO Count Over 7 Days")
+p112 <- plot_null_rt("WASO_count", 7,        "darkgreen", "7 Nights Before Study WASO Count")
+p113 <- plot_null_rt("WASO_count", c(1,2,3), "darkgreen", "Average WASO Count, 3 Nights Before")
+p114 <- plot_null_rt("WASO_count", 3,        "darkgreen", "3 Nights Before Study WASO Count")
+p115 <- plot_null_rt("WASO_count", 1,        "darkgreen", "1 Night Before Study WASO Count")
+
+(p91 + p92 + p93 + p94 + p95 + p111 + p112 + p113 + p114 + p115) +
+  plot_layout(ncol = 3) +
+  plot_annotation(title = "WASO (wake after sleep onset) Count vs. Average Reaction Time")
+
+p116 <- plot_null_rt("WASO_duration", NULL,     "darkred", "Average WASO Duration (min) Over 7 Days")
+p117 <- plot_null_rt("WASO_duration", 7,        "darkred", "7 Nights Before Study WASO Duration (min)")
+p118 <- plot_null_rt("WASO_duration", c(1,2,3), "darkred", "Average WASO Duration, 3 Nights Before (min)")
+p119 <- plot_null_rt("WASO_duration", 3,        "darkred", "3 Nights Before Study WASO Duration (min)")
+p120 <- plot_null_rt("WASO_duration", 1,        "darkred", "1 Night Before Study WASO Duration (min)")
+
+(p96 + p97 + p98 + p99 + p100 + p116 + p117 + p118 + p119 + p120) +
+  plot_layout(ncol = 3) +
+  plot_annotation(title = "WASO (wake after sleep onset) Duration vs. Average Reaction Time")
+
+# windows <- tibble(window = c("7-night avg","night 7","nights 1–3 avg","night 3","night 1"),
+#                   days   = list(NULL, 7, c(1,2,3), 3, 1))
+# measures <- c("total_sleep_duration", "sleep_efficiency", "WASO_count")
+# 
+# r_table_null_rt <- expand_grid(measure = measures, w = seq_len(nrow(windows))) %>%
+#   mutate(window = windows$window[w],
+#          r = map2_dbl(measure, w, ~ cor(build_null_rt(.x, windows$days[[.y]])$value,
+#                                         build_null_rt(.x, windows$days[[.y]])$avg_rt))) %>%
+#   select(measure, window, r)
+# 
+# r_table_null_rt
+
+```
+
